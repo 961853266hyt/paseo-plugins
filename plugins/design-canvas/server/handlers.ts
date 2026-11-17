@@ -12,6 +12,7 @@ import {
   getDesignVersion,
   initCanvas,
   listHome,
+  usesCanvas,
   listDesigns,
   markCommentsSent,
   moveArtboard,
@@ -119,6 +120,10 @@ export function registerHandlers(server: PluginServerContext, now: () => number 
 
   server.handle(getCover, async ({ workspaceId, slug }, { paseo }) => ({
     cover: await store.coverView(await workspaceRoot(paseo, workspaceId), slug),
+  }));
+
+  server.handle(usesCanvas, async ({ workspaceId }, { paseo }) => ({
+    initialized: await store.isInitialized(await workspaceRoot(paseo, workspaceId)),
   }));
 
   server.handle(initCanvas, async ({ workspaceId }, { paseo }) => ({

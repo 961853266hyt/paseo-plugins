@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Agents in a workspace that uses the canvas get a **Design** pill above the chat composer, which
+  opens that agent's Design tab.
+
 ## 0.4.0
 
 - A **Design** entry in the sidebar opens a home screen. The left side starts a new design: tabs

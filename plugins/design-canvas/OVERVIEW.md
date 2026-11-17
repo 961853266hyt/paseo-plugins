@@ -2,7 +2,7 @@ Design canvas is where humans and agents design together. Your agent draws desig
 
 **Design** in the sidebar opens the home screen. Start a new design there: pick prototype (wireframe or high fidelity) or other, choose the project, describe what you want and press ↑; a new agent, set up like the last one you started, draws it while its chat and canvas open. Beside that are your recent designs from every project; open one to go to its canvas, next to the agent that drew it.
 
-You can also open the **Design** tab of an agent from the Command Center (**Open the design canvas**) or with `/canvas` in the chat. With no designs yet, describe what you want and press **Ask the agent**; `/canvas <what to design>` does the same from the chat. The agent sets the design up with its design tools and draws each artboard; the canvas shows it as it is written.
+In a chat, the **Design** pill above the composer opens that agent's canvas; it shows in workspaces that use the canvas. You can also open the **Design** tab of an agent from the Command Center (**Open the design canvas**) or with `/canvas` in the chat. With no designs yet, describe what you want and press **Ask the agent**; `/canvas <what to design>` does the same from the chat. The agent sets the design up with its design tools and draws each artboard; the canvas shows it as it is written.
 
 On the canvas:
 

@@ -5,10 +5,12 @@ import { PLUGIN_ICON_SVG } from "./client/icons";
 import { DesignPanel } from "./client/panel";
 import { HOME_SCREEN_ID, homeScreen, HomeSidebarItem } from "./client/home";
 import { PANEL_ID } from "./client/open";
+import { contributeDesignPills } from "./client/pills";
 import { startDesign } from "./client/start";
 
 export default function contribute(client: PluginClientContext) {
   const cleanups = [
+    contributeDesignPills(client),
     client.addScreen({ id: HOME_SCREEN_ID, title: label("homeTitle"), Component: homeScreen(client) }),
     client.addSidebarHeaderItem({ id: HOME_SCREEN_ID, title: label("homeTitle"), Component: HomeSidebarItem }),
     client.addAgentPanel({

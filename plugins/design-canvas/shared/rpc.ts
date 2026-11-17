@@ -228,3 +228,10 @@ export const importDesign = defineRpc({
     kept: z.array(z.string()),
   }),
 });
+
+/** Whether the workspace uses the canvas (has design/canvas.json); cheap enough to ask per workspace. */
+export const usesCanvas = defineRpc({
+  name: "uses_canvas",
+  input: workspaceInput,
+  output: z.object({ initialized: z.boolean() }),
+});
