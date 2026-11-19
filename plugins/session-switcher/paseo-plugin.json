@@ -1,0 +1,13 @@
+{
+  "id": "session-switcher",
+  "name": "Session switcher",
+  "description": "Switch between recently viewed agent sessions with Option+Tab (Ctrl+Tab in the Windows and Linux desktop app), like Cmd+Tab.",
+  "translations": {
+    "zh-CN": {
+      "description": "像 Cmd+Tab 一样，用 Option+Tab（Windows 和 Linux 桌面版用 Ctrl+Tab）在最近看过的 agent 会话之间切换。"
+    }
+  },
+  "requirements": {
+    "paseo": ">=0.15.0"
+  }
+}

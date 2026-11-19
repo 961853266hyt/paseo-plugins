@@ -9,6 +9,7 @@ with its own manifest, README, overview, changelog and license.
 | [Better btw](plugins/better-btw) | Claude Code's `/btw`: ask about an agent's conversation without interrupting it; the answer never enters its history. Needs the Claude Code CLI on the daemon host. |
 | [Image markup](plugins/image-markup) | Annotate a chat image with pen, arrows, boxes, text, blur and crop, then add it to your message. Web and desktop app. |
 | [Design canvas](plugins/design-canvas) | Where humans and agents design together. Web and desktop app, Paseo 0.14 or later. |
+| [Session switcher](plugins/session-switcher) | Option+Tab (Ctrl+Tab in the Windows and Linux desktop app) switches between recently viewed agent sessions, like Cmd+Tab. Web and desktop app, Paseo 0.15 or later. |
 
 ## Install
 
@@ -35,6 +36,7 @@ paseo plugin install git:961853266hyt/paseo-plugins:plugins/prompt-suggestions
 paseo plugin install git:961853266hyt/paseo-plugins:plugins/better-btw
 paseo plugin install git:961853266hyt/paseo-plugins:plugins/image-markup
 paseo plugin install git:961853266hyt/paseo-plugins:plugins/design-canvas
+paseo plugin install git:961853266hyt/paseo-plugins:plugins/session-switcher
 ```
 
 Update any of them with `paseo plugin update <id>`, such as `paseo plugin update better-btw`.

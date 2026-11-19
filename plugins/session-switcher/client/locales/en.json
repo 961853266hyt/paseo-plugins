@@ -1,0 +1,28 @@
+{
+  "switchSession": "Switch session",
+  "settings": {
+    "title": "Session switcher",
+    "shortcut": "Shortcut",
+    "style": "Style",
+    "styles": {
+      "list": "List",
+      "wheel": "Wheel",
+      "focus": "Focus stack",
+      "depth": "Depth stack"
+    },
+    "order": "Order",
+    "orders": {
+      "lastViewed": "Last viewed",
+      "lastActivity": "Last activity"
+    },
+    "maxSessions": "Sessions shown"
+  },
+  "status": {
+    "needs_input": "Needs input",
+    "failed": "Failed",
+    "attention": "Ready to review",
+    "running": "Working",
+    "done": "Done"
+  },
+  "newAgent": "New agent"
+}

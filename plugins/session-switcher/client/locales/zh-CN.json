@@ -1,0 +1,28 @@
+{
+  "switchSession": "切换会话",
+  "settings": {
+    "title": "会话切换",
+    "shortcut": "快捷键",
+    "style": "样式",
+    "styles": {
+      "list": "列表",
+      "wheel": "滚轮",
+      "focus": "聚焦堆叠",
+      "depth": "景深堆叠"
+    },
+    "order": "排序方式",
+    "orders": {
+      "lastViewed": "最后看过",
+      "lastActivity": "最后活动"
+    },
+    "maxSessions": "显示数量"
+  },
+  "status": {
+    "needs_input": "需要输入",
+    "failed": "失败",
+    "attention": "待查看",
+    "running": "运行中",
+    "done": "已完成"
+  },
+  "newAgent": "新建 Agent"
+}
