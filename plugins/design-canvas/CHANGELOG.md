@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.4.1
 
 - Agents in a workspace that uses the canvas get a **Design** pill above the chat composer, which
   opens that agent's Design tab.
