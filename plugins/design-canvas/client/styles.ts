@@ -146,12 +146,14 @@ export const CANVAS_CSS = `
   font-size: 12px; }
 .dc-side { width: 300px; flex: none; border-left: 1px solid var(--dc-border); background: var(--dc-surface); display: flex; flex-direction: column; min-height: 0; }
 .dc-side[hidden] { display: none; }
-.dc-side-head { display: flex; align-items: center; gap: 4px; padding: 7px 8px; border-bottom: 1px solid var(--dc-border); font-weight: 600; }
-.dc-side-head .dc-tab { height: 26px; padding: 0 8px; border-radius: 6px; border: 1px solid transparent; background: transparent;
-  cursor: pointer; font-weight: 600; color: var(--dc-muted); white-space: nowrap; }
-.dc-side-head .dc-tab:hover { color: var(--dc-fg); }
-.dc-side-head .dc-tab.dc-on { color: var(--dc-fg); background: var(--dc-surface2); }
-.dc-pane-bar { display: flex; justify-content: flex-end; padding: 6px 12px 0; }
+.dc-side-head { display: flex; align-items: center; gap: 8px; padding: 7px 8px 7px 14px; border-bottom: 1px solid var(--dc-border); }
+.dc-side-title { flex: 1; font-weight: 600; white-space: nowrap; }
+.dc-side-head .dc-check[hidden] { display: none; }
+.dc-side-head .dc-icon { color: var(--dc-muted); }
+.dc-side-head .dc-icon:hover { color: var(--dc-fg); }
+.dc-badge { min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--dc-accent); color: var(--dc-accent-fg);
+  font-size: 11px; font-weight: 600; line-height: 18px; text-align: center; }
+.dc-badge[hidden] { display: none; }
 .dc-pane { flex: 1; display: flex; flex-direction: column; min-height: 0; }
 .dc-pane[hidden] { display: none; }
 .dc-side-list { flex: 1; overflow: auto; padding: 6px; }

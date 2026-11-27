@@ -123,6 +123,8 @@ interface Board {
   badge: HTMLSpanElement | null;
 }
 
+type SideTab = "comments" | "tweaks";
+
 type UndoEntry =
   | { kind: "element"; boardId: string; dcId: string; before: MoveStyle; after: MoveStyle }
   | { kind: "text"; boardId: string; target: TextTarget; before: string; after: string }
@@ -207,9 +209,13 @@ export function mountCanvas(options: CanvasOptions): CanvasHandle {
   const fitButton = button(t("fit"), "fit", () => fit(), "dc-btn dc-icon");
   const guidesButton = button(t("guides"), "grid", () => setGuides(!guides), "dc-btn dc-icon");
   const status = el("span", "dc-status");
-  const newButton = button(t("newDesign"), "sparkles", () => openNewDesign(), "dc-btn");
-  const sideButton = button(t("comments"), "panel", () => toggleSide("comments"), "dc-btn");
+  const sideButton = button(t("comments"), "comment", () => toggleSide("comments"), "dc-btn");
+  sideButton.dataset.side = "comments";
+  const commentBadge = el("span", "dc-badge");
+  commentBadge.hidden = true;
+  sideButton.append(commentBadge);
   const tweaksButton = button(t("tweaks"), "sliders", () => toggleSide("tweaks"), "dc-btn");
+  tweaksButton.dataset.side = "tweaks";
   toolbar.append(
     picker,
     el("span", "dc-sep"),
@@ -222,7 +228,6 @@ export function mountCanvas(options: CanvasOptions): CanvasHandle {
     guidesButton,
     el("span", "dc-spacer"),
     status,
-    newButton,
     tweaksButton,
     sideButton,
   );
@@ -233,16 +238,15 @@ export function mountCanvas(options: CanvasOptions): CanvasHandle {
   viewport.append(world);
   const side = el("div", "dc-side");
   const sideHead = el("div", "dc-side-head");
-  const commentsTab = button(t("comments"), null, () => setSide("comments"), "dc-tab");
-  const tweaksTab = button(t("tweaks"), null, () => setSide("tweaks"), "dc-tab");
+  // The toolbar's two toggles pick the panel; its head names it and closes it.
+  const sideTitle = el("span", "dc-side-title");
   const resolvedToggle = el("label", "dc-check");
   const resolvedBox = el("input");
   resolvedBox.type = "checkbox";
   resolvedToggle.append(resolvedBox, doc.createTextNode(t("showResolved")));
-  sideHead.append(commentsTab, tweaksTab);
+  const sideClose = button(t("close"), "close", () => closeSide(), "dc-btn dc-icon");
+  sideHead.append(sideTitle, resolvedToggle, sideClose);
   const commentsPane = el("div", "dc-pane");
-  const commentsBar = el("div", "dc-pane-bar");
-  commentsBar.append(resolvedToggle);
   const sideList = el("div", "dc-side-list");
   const sideFoot = el("div", "dc-side-foot");
   const sendButton = button("", "send", () => void sendComments(), "dc-btn dc-primary");
@@ -251,7 +255,7 @@ export function mountCanvas(options: CanvasOptions): CanvasHandle {
   sendButton.append(sendLabel);
   const sendHint = el("span", "dc-hint");
   sideFoot.append(sendButton, sendHint);
-  commentsPane.append(commentsBar, sideList, sideFoot);
+  commentsPane.append(sideList, sideFoot);
   const tweaksPane = el("div", "dc-pane");
   tweaksPane.dataset.testid = "design-canvas-tweaks";
   const tweakList = el("div", "dc-side-list dc-tweaks");
@@ -286,7 +290,9 @@ export function mountCanvas(options: CanvasOptions): CanvasHandle {
   let unmovableToastAt = 0;
   let guides = false;
   let showResolved = false;
-  let sideTab: "comments" | "tweaks" = "comments";
+  let sideTab: SideTab = "comments";
+  /** The panel the Comment tool replaced, to put back when leaving it; undefined once the user picks one. */
+  let sideBeforeComment: SideTab | null | undefined;
   /** The tweak values on screen; ahead of the server's while a save is pending. */
   let tweakValues: TweakValues = {};
   let tweakSave: ReturnType<typeof setTimeout> | null = null;
@@ -608,10 +614,9 @@ export function mountCanvas(options: CanvasOptions): CanvasHandle {
     const running = agentStatus === "running" || agentStatus === "initializing";
     sendButton.disabled = count === 0 || sending || running || !slug;
     sendHint.textContent = running && count ? t("agentBusy") : "";
-    sideButton.lastChild?.remove();
     const open = comments.filter(isOpen).length;
-    sideButton.append(doc.createTextNode(open ? `${t("comments")} · ${open}` : t("comments")));
-    commentsTab.textContent = open ? `${t("comments")} · ${open}` : t("comments");
+    commentBadge.textContent = String(open);
+    commentBadge.hidden = open === 0;
     renderTweakButtons();
   }
 
@@ -816,6 +821,15 @@ export function mountCanvas(options: CanvasOptions): CanvasHandle {
   // ---- Modes -------------------------------------------------------------------------------
 
   function setMode(next: CanvasMode): void {
+    // The Comment tool brings up the comments, and leaving it puts back the panel it replaced.
+    if (next === "comment" && mode !== "comment") {
+      const before = side.hidden ? null : sideTab;
+      setSide("comments");
+      sideBeforeComment = before;
+    } else if (next !== "comment" && mode === "comment" && sideBeforeComment !== undefined) {
+      setSide(sideBeforeComment);
+      sideBeforeComment = undefined;
+    }
     mode = next;
     root.dataset.mode = mode;
     for (const [name, node] of tools) node.classList.toggle("dc-on", name === mode);
@@ -834,20 +848,30 @@ export function mountCanvas(options: CanvasOptions): CanvasHandle {
     broadcast({ type: "guides", on });
   }
 
-  function setSide(tab: "comments" | "tweaks" | null): void {
+  function setSide(tab: SideTab | null): void {
     side.hidden = tab === null;
     if (tab) sideTab = tab;
     commentsPane.hidden = sideTab !== "comments";
     tweaksPane.hidden = sideTab !== "tweaks";
-    commentsTab.classList.toggle("dc-on", sideTab === "comments");
-    tweaksTab.classList.toggle("dc-on", sideTab === "tweaks");
+    sideTitle.textContent = t(sideTab);
+    resolvedToggle.hidden = sideTab !== "comments";
     sideButton.classList.toggle("dc-on", tab === "comments");
     tweaksButton.classList.toggle("dc-on", tab === "tweaks");
     sendTweakScan();
   }
 
-  function toggleSide(tab: "comments" | "tweaks"): void {
-    setSide(!side.hidden && sideTab === tab ? null : tab);
+  /** The user picked the panel themselves, so leaving the Comment tool keeps it. */
+  function chooseSide(tab: SideTab | null): void {
+    sideBeforeComment = undefined;
+    setSide(tab);
+  }
+
+  function toggleSide(tab: SideTab): void {
+    chooseSide(!side.hidden && sideTab === tab ? null : tab);
+  }
+
+  function closeSide(): void {
+    chooseSide(null);
   }
 
   function handleKey(key: string, meta: boolean, shift: boolean): boolean {
@@ -1172,7 +1196,6 @@ export function mountCanvas(options: CanvasOptions): CanvasHandle {
     tweakActions.hidden = tweaks.length === 0;
     suggestButton.disabled = !slug || !design?.manifest || running;
     tweakHint.textContent = running ? t("agentBusy") : tweaks.length ? t("tweaksHint") : "";
-    tweaksTab.textContent = tweaks.length ? `${t("tweaks")} · ${tweaks.length}` : t("tweaks");
   }
 
   /** Rebuilds the panel when the tweaks or their values changed; a control being dragged is left alone. */

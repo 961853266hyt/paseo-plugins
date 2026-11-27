@@ -171,6 +171,58 @@ describe("canvas", () => {
   });
 });
 
+describe("side panel", () => {
+  async function setup() {
+    const host = mount(fakeApi(design([comment])));
+    await settle();
+    const root = host.querySelector('[data-testid="design-canvas"]') as HTMLElement;
+    const side = host.querySelector(".dc-side") as HTMLElement;
+    const toggle = (name: string) => host.querySelector(`.dc-toolbar [data-side="${name}"]`) as HTMLButtonElement;
+    const key = (k: string) => root.dispatchEvent(new KeyboardEvent("keydown", { key: k, bubbles: true }));
+    const shown = () => (side.hidden ? null : host.querySelector(".dc-side-title")?.textContent);
+    return { host, side, toggle, key, shown };
+  }
+
+  test("the toolbar toggles pick the panel; its head names it and closes it", async () => {
+    const { host, toggle, shown } = await setup();
+    expect(host.querySelectorAll(".dc-side-head .dc-tab")).toHaveLength(0);
+    expect([...host.querySelectorAll(".dc-toolbar .dc-btn")].some((b) => b.textContent === "newDesign")).toBe(false);
+    expect(toggle("comments").querySelector(".dc-badge")?.textContent).toBe("1");
+    expect(toggle("tweaks").textContent).toBe("tweaks");
+    toggle("tweaks").click();
+    expect(shown()).toBe("tweaks");
+    expect(toggle("tweaks").classList.contains("dc-on")).toBe(true);
+    expect((host.querySelector(".dc-side-head .dc-check") as HTMLElement).hidden).toBe(true);
+    toggle("comments").click();
+    expect(shown()).toBe("comments");
+    expect(toggle("tweaks").classList.contains("dc-on")).toBe(false);
+    expect((host.querySelector(".dc-side-head .dc-check") as HTMLElement).hidden).toBe(false);
+    (host.querySelector('.dc-side-head [aria-label="close"]') as HTMLButtonElement).click();
+    expect(shown()).toBeNull();
+    expect(toggle("comments").classList.contains("dc-on")).toBe(false);
+  });
+
+  test("the Comment tool brings up the comments, and leaving it puts back the panel it replaced", async () => {
+    const { toggle, key, shown } = await setup();
+    expect(shown()).toBeNull();
+    key("c");
+    expect(shown()).toBe("comments");
+    key("v");
+    expect(shown()).toBeNull();
+    toggle("tweaks").click();
+    key("c");
+    expect(shown()).toBe("comments");
+    key("Escape");
+    expect(shown()).toBe("tweaks");
+    // Picking a panel while in the Comment tool keeps it afterwards.
+    key("c");
+    toggle("comments").click();
+    toggle("comments").click();
+    key("v");
+    expect(shown()).toBe("comments");
+  });
+});
+
 describe("tools", () => {
   test("icon buttons carry their own tooltip with the shortcut, not a native title", async () => {
     const host = mount(fakeApi(design([])));
@@ -429,7 +481,7 @@ describe("tweak reach", () => {
     view.artboards[0]!.html = "<!doctype html><style>p { gap: var(--gap) }</style><p>Hi</p>";
     const host = mount(fakeApi(view));
     await settle();
-    (host.querySelector(".dc-toolbar .dc-btn:nth-last-child(2)") as HTMLButtonElement).click();
+    (host.querySelector('.dc-toolbar [data-side="tweaks"]') as HTMLButtonElement).click();
     const frame = host.querySelector("iframe.dc-board-frame") as HTMLIFrameElement;
     const source = frame.contentWindow;
     if (!source) return; // happy-dom without iframe windows: covered by the browser check

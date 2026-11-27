@@ -1,10 +1,25 @@
 # Changelog
 
-## Unreleased
+## [Unreleased]
 
-- Dragging with the middle mouse button pans the canvas over an artboard too, not only over the
-  empty canvas, in every tool. A middle click no longer reaches the design's page, so it doesn't
-  open links or autoscroll.
+### Added
+
+- Added a close button to the side panel
+
+### Changed
+
+- Changed the Comment tool (C) to open the comments panel, and to restore the previous panel when you leave it
+- Changed the Comments button to a comment icon with a badge counting open comments
+- Moved side panel switching to the toolbar's Tweaks and Comments buttons
+- Moved New design from the toolbar to the design menu
+
+### Removed
+
+- Removed the Comments and Tweaks tabs from the side panel
+
+### Fixed
+
+- Fixed middle-drag over an artboard not panning the canvas ([getpaseo/paseo#9674](https://github.com/getpaseo/paseo/issues/9674))
 
 ## 0.4.1
 
@@ -80,3 +95,5 @@ First release.
   the Command Center.
 - Agents get `design_create`, `design_list`, `design_read` and `design_resolve_comments`.
 - Web and desktop app, Paseo 0.14 or later, in English or Simplified Chinese.
+
+[Unreleased]: https://github.com/961853266hyt/paseo-plugins/compare/design-canvas-v0.4.1...HEAD
