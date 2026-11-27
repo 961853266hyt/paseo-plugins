@@ -1883,6 +1883,10 @@ export function mountCanvas(options: CanvasOptions): CanvasHandle {
         if (screen) wheel(message.deltaX, message.deltaY, message.zoom, screen.x, screen.y);
         break;
       }
+      case "pan":
+        if (message.phase === "start") panFrom(board, message.x, message.y);
+        else if (drag?.pointer === null) stopDrag();
+        break;
       case "key":
         handleKey(message.key, message.meta, message.shift);
         break;
@@ -1945,19 +1949,55 @@ export function mountCanvas(options: CanvasOptions): CanvasHandle {
     { passive: false },
   );
 
-  let drag: { x: number; y: number; view: View; pointer: number } | null = null;
+  /**
+   * A pan in progress, in client coordinates. `pointer` is null for a middle-button drag that
+   * began over an artboard: its press went to the iframe, and the window follows the rest.
+   */
+  let drag: { x: number; y: number; view: View; pointer: number | null } | null = null;
+  function startDrag(x: number, y: number, pointer: number | null): void {
+    drag = { x, y, view, pointer };
+    viewport.classList.add("dc-grabbing");
+    world.classList.add("dc-panning");
+    root.focus({ preventScroll: true });
+  }
+  function dragTo(x: number, y: number): void {
+    if (drag) setView({ ...drag.view, x: drag.view.x + x - drag.x, y: drag.view.y + y - drag.y }, true);
+  }
+  function stopDrag(): void {
+    drag = null;
+    viewport.classList.remove("dc-grabbing");
+    if (!spaceHeld && mode !== "hand") world.classList.remove("dc-panning");
+  }
+  /** A middle-button press over an artboard, at a point in its page. */
+  function panFrom(board: Board, x: number, y: number): void {
+    if (drag) return;
+    const screen = toScreen(board.view.id, { x, y, width: 0, height: 0 });
+    if (!screen) return;
+    const rect = viewport.getBoundingClientRect();
+    startDrag(rect.left + screen.x, rect.top + screen.y, null);
+  }
   viewport.addEventListener("pointerdown", (event) => {
     const onBackground = event.target === viewport || event.target === world;
     if (!(onBackground || spaceHeld || mode === "hand" || event.button === 1)) return;
     if (event.button !== 0 && event.button !== 1) return;
     if (popover && onBackground && !spaceHeld && mode !== "hand") closePopover();
-    drag = { x: event.clientX, y: event.clientY, view, pointer: event.pointerId };
+    startDrag(event.clientX, event.clientY, event.pointerId);
     viewport.setPointerCapture(event.pointerId);
-    viewport.classList.add("dc-grabbing");
-    world.classList.add("dc-panning");
-    root.focus({ preventScroll: true });
     event.preventDefault();
   });
+  // The artboards let the pointer through once the pan starts, so the window hears the rest.
+  const followPan = (event: PointerEvent) => {
+    if (drag?.pointer !== null || event.pointerType !== "mouse") return;
+    if (event.buttons & 4) dragTo(event.clientX, event.clientY);
+    else stopDrag();
+  };
+  const endPan = (event: PointerEvent) => {
+    if (drag?.pointer !== null || event.button !== 1) return;
+    dragTo(event.clientX, event.clientY);
+    stopDrag();
+  };
+  win.addEventListener("pointermove", followPan);
+  win.addEventListener("pointerup", endPan);
   // The canvas only hears the pointer when it is not over an artboard.
   let hoverClearedAt = 0;
   root.addEventListener("pointermove", () => {
@@ -1969,13 +2009,11 @@ export function mountCanvas(options: CanvasOptions): CanvasHandle {
   });
   viewport.addEventListener("pointermove", (event) => {
     if (!drag || event.pointerId !== drag.pointer) return;
-    setView({ ...drag.view, x: drag.view.x + event.clientX - drag.x, y: drag.view.y + event.clientY - drag.y }, true);
+    dragTo(event.clientX, event.clientY);
   });
   const endDrag = (event: PointerEvent) => {
     if (!drag || event.pointerId !== drag.pointer) return;
-    drag = null;
-    viewport.classList.remove("dc-grabbing");
-    if (!spaceHeld && mode !== "hand") world.classList.remove("dc-panning");
+    stopDrag();
   };
   viewport.addEventListener("pointerup", endDrag);
   viewport.addEventListener("pointercancel", endDrag);
@@ -2076,6 +2114,8 @@ export function mountCanvas(options: CanvasOptions): CanvasHandle {
       doc.removeEventListener("pointerdown", closeMenuOutside, true);
       win.removeEventListener("blur", closeMenu);
       win.removeEventListener("pointerup", endTweakDrag);
+      win.removeEventListener("pointermove", followPan);
+      win.removeEventListener("pointerup", endPan);
       root.remove();
     },
   };

@@ -865,6 +865,36 @@ export const RUNTIME_SOURCE = String.raw`(function () {
     }
   }, true);
 
+  // The middle button pans the canvas in every tool, so the page never sees it. The canvas then
+  // lets the pointer through the artboards and follows the drag; it is ended here too, in case
+  // the browser keeps sending the drag to this page.
+  var panning = false;
+  function endPan(event) {
+    panning = false;
+    post({ type: "pan", phase: "end", x: event.clientX, y: event.clientY });
+  }
+  window.addEventListener("pointerdown", function (event) {
+    if (event.button !== 1) return;
+    event.preventDefault();
+    event.stopPropagation();
+    panning = true;
+    post({ type: "pan", phase: "start", x: event.clientX, y: event.clientY });
+  }, true);
+  window.addEventListener("pointermove", function (event) {
+    if (panning && !(event.buttons & 4)) endPan(event);
+  }, true);
+  window.addEventListener("pointerup", function (event) {
+    if (panning && event.button === 1) endPan(event);
+  }, true);
+  // No autoscroll, and no middle click on a link opening it elsewhere.
+  ["mousedown", "auxclick"].forEach(function (type) {
+    window.addEventListener(type, function (event) {
+      if (event.button !== 1) return;
+      event.preventDefault();
+      event.stopPropagation();
+    }, true);
+  });
+
   window.addEventListener("wheel", function (event) {
     var zoom = event.ctrlKey || event.metaKey;
     if (!zoom && canScroll(event.target, event.deltaX, event.deltaY)) return;

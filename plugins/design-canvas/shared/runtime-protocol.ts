@@ -75,6 +75,8 @@ export const fromRuntimeSchema = z.discriminatedUnion("type", [
     x: z.number(),
     y: z.number(),
   }),
+  /** The middle button went down at `x`, `y` (or came up) over the page; the canvas follows the drag itself. */
+  z.object({ ...base, type: z.literal("pan"), phase: z.enum(["start", "end"]), x: z.number(), y: z.number() }),
   z.object({
     ...base,
     type: z.literal("key"),

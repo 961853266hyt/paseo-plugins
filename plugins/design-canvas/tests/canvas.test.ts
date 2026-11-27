@@ -195,6 +195,44 @@ describe("tools", () => {
     }
   });
 
+  test("a middle-button drag that began over an artboard pans the canvas", async () => {
+    const host = mount(fakeApi(design([])));
+    await settle();
+    const frame = host.querySelector("iframe.dc-board-frame") as HTMLIFrameElement;
+    const source = frame.contentWindow;
+    if (!source) return; // happy-dom without iframe windows: covered by the browser check
+    const world = host.querySelector(".dc-world") as HTMLElement;
+    const pan = (phase: string, x: number, y: number) =>
+      window.dispatchEvent(new MessageEvent("message", { source, data: { mark: "design-canvas/1", type: "pan", phase, x, y } }));
+    const at = () => {
+      const [, x, y] = /translate\((-?[\d.]+)px, (-?[\d.]+)px\)/.exec(world.style.transform) ?? [];
+      return [Number(x), Number(y)];
+    };
+    const pointer = (type: string, clientX: number, clientY: number, init: PointerEventInit) =>
+      window.dispatchEvent(new PointerEvent(type, { pointerType: "mouse", clientX, clientY, ...init }));
+    const start = at();
+    pan("start", 10, 20);
+    expect(world.classList.contains("dc-panning")).toBe(true);
+    // The artboards let the pointer through, so the window follows the drag.
+    pointer("pointermove", 100, 100, { buttons: 4 });
+    const [x1 = 0, y1 = 0] = at();
+    pointer("pointermove", 130, 80, { buttons: 4 });
+    expect(at()).toEqual([x1 + 30, y1 - 20]);
+    pointer("pointerup", 140, 80, { button: 1 });
+    expect(at()).toEqual([x1 + 40, y1 - 20]);
+    expect(world.classList.contains("dc-panning")).toBe(false);
+    pointer("pointermove", 300, 300, { buttons: 0 });
+    expect(at()).toEqual([x1 + 40, y1 - 20]);
+
+    // Released where only the artboard heard it: the artboard ends the pan.
+    pan("start", 10, 20);
+    pan("end", 10, 20);
+    expect(world.classList.contains("dc-panning")).toBe(false);
+    pointer("pointermove", 500, 500, { buttons: 4 });
+    expect(at()).toEqual([x1 + 40, y1 - 20]);
+    expect(start).not.toEqual(at());
+  });
+
   test("a move from a design is written once the nudges stop, and undo writes it back", async () => {
     const api = fakeApi(design([]));
     const host = mount(api);

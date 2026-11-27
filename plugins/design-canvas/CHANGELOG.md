@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Dragging with the middle mouse button pans the canvas over an artboard too, not only over the
+  empty canvas, in every tool. A middle click no longer reaches the design's page, so it doesn't
+  open links or autoscroll.
+
 ## 0.4.1
 
 - Agents in a workspace that uses the canvas get a **Design** pill above the chat composer, which
