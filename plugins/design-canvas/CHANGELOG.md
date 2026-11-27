@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.4.2] - 2026-11-27
+
 ### Added
 
 - Added a close button to the side panel
@@ -96,4 +98,5 @@ First release.
 - Agents get `design_create`, `design_list`, `design_read` and `design_resolve_comments`.
 - Web and desktop app, Paseo 0.14 or later, in English or Simplified Chinese.
 
-[Unreleased]: https://github.com/961853266hyt/paseo-plugins/compare/design-canvas-v0.4.1...HEAD
+[Unreleased]: https://github.com/961853266hyt/paseo-plugins/compare/design-canvas-v0.4.2...HEAD
+[0.4.2]: https://github.com/961853266hyt/paseo-plugins/compare/design-canvas-v0.4.1...design-canvas-v0.4.2
