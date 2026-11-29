@@ -38,7 +38,6 @@ const CSS = `
 .pim-swatch { width: 20px; height: 20px; border-radius: 999px; border: 2px solid rgba(255,255,255,0.35); }
 .pim-btn[aria-pressed="true"] .pim-swatch { border-color: #fafafa; }
 .pim-dot { border-radius: 999px; background: currentColor; }
-.pim-check { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; padding: 0 6px; user-select: none; }
 .pim-stage {
   position: relative; flex: 1; min-height: 0; overflow: hidden;
   display: flex; align-items: center; justify-content: center; padding: 16px;
@@ -46,6 +45,13 @@ const CSS = `
 .pim-canvas { display: block; box-shadow: 0 4px 24px rgba(0,0,0,0.5); touch-action: none; }
 .pim-canvas[data-tool="text"] { cursor: text; }
 .pim-canvas:not([data-tool="text"]) { cursor: crosshair; }
+.pim-send { position: absolute; top: 12px; right: 16px; z-index: 3; }
+.pim-overlay[data-toolbar-position="bottom"] .pim-send { top: auto; bottom: 12px; }
+.pim-overlay[data-toolbar-position="bottom"] .pim-stage { order: 1; }
+.pim-overlay[data-toolbar-position="bottom"] .pim-toolbar {
+  order: 3; border-bottom: none; border-top: 1px solid rgba(255,255,255,0.1);
+}
+.pim-overlay[data-toolbar-position="bottom"] .pim-status { order: 4; min-height: 0; padding: 4px 12px 6px; }
 .pim-text {
   position: absolute; z-index: 2; min-width: 4ch; margin: 0; padding: 0; border: 1px dashed rgba(255,255,255,0.6);
   background: rgba(0,0,0,0.2); outline: none; resize: none; overflow: hidden; white-space: pre;
@@ -53,11 +59,6 @@ const CSS = `
 }
 .pim-status { min-height: 20px; padding: 0 12px 10px; color: #fca5a5; text-align: center; }
 .pim-status[data-kind="info"] { color: #a1a1aa; }
-.pim-overlay[data-toolbar-position="bottom"] .pim-stage { order: 1; }
-.pim-overlay[data-toolbar-position="bottom"] .pim-status { order: 2; }
-.pim-overlay[data-toolbar-position="bottom"] .pim-toolbar {
-  order: 3; border-bottom: none; border-top: 1px solid rgba(255,255,255,0.1);
-}
 .pim-toast {
   position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 2147483001;
   max-width: min(90vw, 520px); padding: 10px 14px; border-radius: 10px;

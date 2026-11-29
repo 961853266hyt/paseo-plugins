@@ -16,12 +16,14 @@ import { icon, type IconName } from "./icons";
 import { exportPng, renderScene, TEXT_LINE_HEIGHT, textFont } from "./render";
 import type { ToolbarPosition } from "../shared/settings";
 
-export type Tool = "pen" | "arrow" | "rect" | "text" | "blur" | "crop";
+export type Tool = "pen" | "arrow" | "rect" | "circle" | "line" | "text" | "blur" | "crop";
 
 const TOOLS: readonly { tool: Tool; key: string; icon: IconName }[] = [
   { tool: "pen", key: "p", icon: "pen" },
   { tool: "arrow", key: "a", icon: "arrow" },
   { tool: "rect", key: "r", icon: "rect" },
+  { tool: "circle", key: "o", icon: "circle" },
+  { tool: "line", key: "l", icon: "line" },
   { tool: "text", key: "t", icon: "text" },
   { tool: "blur", key: "b", icon: "blur" },
   { tool: "crop", key: "c", icon: "crop" },
@@ -72,6 +74,9 @@ export function openEditor(options: EditorOptions): EditorHandle {
   let draft: Draft | null = null;
   let textEdit: TextEdit | null = null;
   let scale = 1;
+  let zoom = 1;
+  let panX = 0;
+  let panY = 0;
   let busy = false;
   let replaceOriginal = options.canReplace;
   let closed = false;
@@ -145,15 +150,9 @@ export function openEditor(options: EditorOptions): EditorHandle {
 
   const undoButton = button(t("undo"), "undo", () => undo());
   const redoButton = button(t("redo"), "redo", () => redo());
-
-  const replaceLabel = el("label", "pim-check");
-  const replaceBox = el("input");
-  replaceBox.type = "checkbox";
-  replaceBox.checked = replaceOriginal;
-  replaceBox.addEventListener("change", () => {
-    replaceOriginal = replaceBox.checked;
-  });
-  replaceLabel.append(replaceBox, doc.createTextNode(t("replaceOriginal")));
+  const zoomOutButton = button(t("zoomOut"), "zoomOut", () => setZoom(zoom / 1.25));
+  const zoomInButton = button(t("zoomIn"), "zoomIn", () => setZoom(zoom * 1.25));
+  const zoomResetButton = button(t("zoomReset"), "zoomReset", () => setZoom(1));
 
   const cancelButton = button(t("cancel"), "close", () => close());
   const canCopy = typeof ClipboardItem !== "undefined" && !!doc.defaultView?.navigator.clipboard?.write;
@@ -162,14 +161,20 @@ export function openEditor(options: EditorOptions): EditorHandle {
   const sendButton = button(t("send"), null, () => void send(), t("send"));
   sendButton.classList.add("pim-primary");
   sendButton.dataset.testid = "image-markup-send";
-
   toolbar.append(toolGroup, el("div", "pim-sep"), colorGroup, el("div", "pim-sep"), sizeGroup);
-  toolbar.append(el("div", "pim-sep"), undoButton, redoButton, el("div", "pim-spacer"));
-  if (options.send && options.canReplace) toolbar.append(replaceLabel);
+  toolbar.append(
+    el("div", "pim-sep"),
+    undoButton,
+    redoButton,
+    el("div", "pim-sep"),
+    zoomOutButton,
+    zoomInButton,
+    zoomResetButton,
+    el("div", "pim-spacer"),
+  );
   toolbar.append(cancelButton);
   if (canCopy) toolbar.append(copyButton);
   toolbar.append(downloadButton);
-  if (options.send) toolbar.append(sendButton);
 
   const stage = el("div", "pim-stage");
   const canvas = el("canvas", "pim-canvas");
@@ -179,6 +184,14 @@ export function openEditor(options: EditorOptions): EditorHandle {
   const ctx = canvas.getContext("2d");
   if (!ctx) throw new Error("Canvas is unavailable");
   stage.append(canvas);
+
+  // Add to message floats over the image, on the side of the toolbar: below it when the bar is
+  // on top, above it when the bar is at the bottom.
+  const sendRow = el("div", "pim-send");
+  if (options.send) {
+    sendRow.append(sendButton);
+    stage.append(sendRow);
+  }
 
   const status = el("div", "pim-status");
   status.setAttribute("aria-live", "polite");
@@ -212,10 +225,26 @@ export function openEditor(options: EditorOptions): EditorHandle {
     const box = stage.getBoundingClientRect();
     const available = { width: Math.max(1, box.width - 32), height: Math.max(1, box.height - 32) };
     scale = fitScale(size, available);
-    canvas.style.width = `${Math.round(size.width * scale)}px`;
-    canvas.style.height = `${Math.round(size.height * scale)}px`;
+    applyZoom();
     if (textEdit) placeTextInput(textEdit);
     draw();
+  }
+
+  /** Sizes and places the canvas from the fit scale, the zoom factor and the pan offset. */
+  function applyZoom(): void {
+    canvas.style.width = `${Math.round(size.width * scale * zoom)}px`;
+    canvas.style.height = `${Math.round(size.height * scale * zoom)}px`;
+    canvas.style.transform = panX || panY ? `translate(${panX}px, ${panY}px)` : "";
+    if (textEdit) placeTextInput(textEdit);
+  }
+
+  function setZoom(next: number): void {
+    zoom = Math.min(8, Math.max(1, next));
+    if (zoom === 1) {
+      panX = 0;
+      panY = 0;
+    }
+    applyZoom();
   }
 
   function sync(): void {
@@ -245,6 +274,9 @@ export function openEditor(options: EditorOptions): EditorHandle {
   }
 
   // ── Pointer input ───────────────────────────────────────────────────────────────────────────
+  let spaceDown = false;
+  let panning: { startX: number; startY: number; panX: number; panY: number } | null = null;
+
   function toImage(event: PointerEvent | MouseEvent): Point {
     const rect = canvas.getBoundingClientRect();
     const x = ((event.clientX - rect.left) / Math.max(rect.width, 1)) * size.width;
@@ -253,7 +285,15 @@ export function openEditor(options: EditorOptions): EditorHandle {
   }
 
   canvas.addEventListener("pointerdown", (event) => {
-    if (event.button !== 0 || busy) return;
+    if (busy) return;
+    // Middle mouse, or space like most editors, pans instead of drawing.
+    if (event.button === 1 || (event.button === 0 && spaceDown)) {
+      event.preventDefault();
+      canvas.setPointerCapture?.(event.pointerId);
+      panning = { startX: event.clientX, startY: event.clientY, panX, panY };
+      return;
+    }
+    if (event.button !== 0) return;
     event.preventDefault();
     const point = toImage(event);
     if (tool === "text") {
@@ -271,12 +311,20 @@ export function openEditor(options: EditorOptions): EditorHandle {
     if (tool === "pen") draft = { kind: "shape", shape: { kind: "pen", color, width, points: [point] } };
     else if (tool === "arrow") draft = { kind: "shape", shape: { kind: "arrow", color, width, from: point, to: point } };
     else if (tool === "rect") draft = { kind: "shape", shape: { kind: "rect", color, width, from: point, to: point } };
+    else if (tool === "circle") draft = { kind: "shape", shape: { kind: "circle", color, width, from: point, to: point } };
+    else if (tool === "line") draft = { kind: "shape", shape: { kind: "line", color, width, from: point, to: point } };
     else if (tool === "blur") draft = { kind: "shape", shape: { kind: "blur", from: point, to: point } };
     else draft = { kind: "crop", from: point, to: point };
     draw();
   });
 
   canvas.addEventListener("pointermove", (event) => {
+    if (panning) {
+      panX = panning.panX + event.clientX - panning.startX;
+      panY = panning.panY + event.clientY - panning.startY;
+      applyZoom();
+      return;
+    }
     if (!draft) return;
     const point = toImage(event);
     if (draft.kind === "crop") draft = { ...draft, to: point };
@@ -286,6 +334,10 @@ export function openEditor(options: EditorOptions): EditorHandle {
   });
 
   const finishDrag = () => {
+    if (panning) {
+      panning = null;
+      return;
+    }
     if (!draft) return;
     const done = draft;
     draft = null;
@@ -434,6 +486,7 @@ export function openEditor(options: EditorOptions): EditorHandle {
 
   // ── Keyboard ────────────────────────────────────────────────────────────────────────────────
   const onKeyDown = (event: KeyboardEvent) => {
+    if (event.key === " ") spaceDown = true;
     if (textEdit && event.target === textEdit.input) return;
     const mod = event.metaKey || event.ctrlKey;
     let handled = true;
@@ -451,6 +504,24 @@ export function openEditor(options: EditorOptions): EditorHandle {
     if (handled) event.preventDefault();
   };
   doc.addEventListener("keydown", onKeyDown, true);
+  const onKeyUp = (event: KeyboardEvent) => {
+    if (event.key === " ") spaceDown = false;
+  };
+  doc.addEventListener("keyup", onKeyUp, true);
+  // Trackpad pinch arrives as a wheel event with ctrlKey; it zooms faster. The plain scroll
+  // wheel keeps zooming too, with gentler steps. Deltas are clamped per event, so a fast
+  // gesture does not race to the maximum.
+  stage.addEventListener(
+    "wheel",
+    (event) => {
+      event.preventDefault();
+      event.stopPropagation();
+      const unit = event.deltaMode === 1 ? 33 : event.deltaMode === 2 ? 100 : 1;
+      const amount = Math.max(-60, Math.min(60, event.deltaY * unit));
+      setZoom(zoom * Math.exp(-amount * (event.ctrlKey ? 0.0018 : 0.0006)));
+    },
+    { passive: false },
+  );
 
   const view = doc.defaultView;
   const resizeObserver = view && "ResizeObserver" in view ? new view.ResizeObserver(() => layout()) : null;
@@ -461,6 +532,7 @@ export function openEditor(options: EditorOptions): EditorHandle {
     if (closed) return;
     closed = true;
     doc.removeEventListener("keydown", onKeyDown, true);
+    doc.removeEventListener("keyup", onKeyUp, true);
     resizeObserver?.disconnect();
     view?.removeEventListener("resize", layout);
     root.remove();

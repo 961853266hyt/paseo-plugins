@@ -26,5 +26,9 @@ export default function contribute(client: PluginClientContext) {
   // The editor draws on an HTML canvas over the app's web DOM: web and desktop only.
   if (Platform.OS !== "web" || typeof document === "undefined") return () => {};
 
-  return installImageMarkup(document, (key, values) => textNow(client, key, values), readPreferences);
+  return installImageMarkup(
+    document,
+    (key, values) => textNow(client, key, values),
+    readPreferences,
+  );
 }

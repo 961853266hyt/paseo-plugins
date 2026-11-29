@@ -22,8 +22,7 @@ export function findLightboxImageUrl(lightbox: Element): string | null {
   }
   const nodes = [scope, ...Array.from(scope.querySelectorAll("*"))];
   for (const node of nodes) {
-    const background = (node as HTMLElement).style?.backgroundImage;
-    const url = background && /url\((['"]?)(.+?)\1\)/.exec(background)?.[2];
+    const url = backgroundImageUrl(node);
     if (url) return url;
   }
   return null;
@@ -91,6 +90,8 @@ export interface LightboxWatcherOptions {
   buttonHtml: string;
   /** Returns extra classes for the button, such as the bottom placement variant. */
   buttonClass?: () => string;
+  /** When true, a newly opened viewer goes straight to the editor instead of waiting for Annotate. */
+  autoOpen?: () => boolean;
   onAnnotate: (input: { lightbox: Element; origin: Element | null; composer: HTMLTextAreaElement | null }) => void;
 }
 
@@ -136,6 +137,20 @@ export function watchLightboxes(options: LightboxWatcherOptions): () => void {
         options.onAnnotate({ lightbox, origin, composer: findComposerNear(doc, origin, lastFocused) });
       });
       lightbox.appendChild(button);
+      // A freshly decorated viewer just opened: with auto-open, go straight to the editor. The
+      // viewer mounts before it paints its image, so give it a moment before reading the URL.
+      if (options.autoOpen?.()) {
+        const view = doc.defaultView!;
+        const attempt = (tries: number) => {
+          if (!lightbox.isConnected || tries <= 0) return;
+          if (findLightboxImageUrl(lightbox)) {
+            options.onAnnotate({ lightbox, origin, composer: findComposerNear(doc, origin, lastFocused) });
+            return;
+          }
+          view.setTimeout(() => attempt(tries - 1), 150);
+        };
+        attempt(12);
+      }
     }
   };
 
@@ -153,60 +168,12 @@ export function watchLightboxes(options: LightboxWatcherOptions): () => void {
   };
 }
 
-export interface DirectAnnotateOptions {
-  doc: Document;
-  /** Whether clicking an image opens the editor directly; read on every click. */
-  enabled: () => boolean;
-  onAnnotate: (input: { target: Element }) => void;
-}
-
-/** The smallest image side direct annotation reacts to; icons stay out. */
-const DIRECT_MIN_SIZE = 120;
-
-/**
- * While enabled, clicking a large image anywhere in the chat opens the annotation editor
- * directly, instead of the app's image viewer plus its Annotate button. The click is captured
- * before the app opens the viewer; the app's DOM is never modified.
- */
-export function watchDirectAnnotate(options: DirectAnnotateOptions): () => void {
-  const { doc } = options;
-  const view = doc.defaultView!;
-
-  const eligible = (element: Element): Element | null => {
-    if (!options.enabled()) return null;
-    if (element.closest(SELECTORS.lightbox) || element.closest(".pim-overlay")) return null;
-    if (element.closest(SELECTORS.composerImagePill)) return null;
-    const box = element.getBoundingClientRect();
-    if (Math.min(box.width, box.height) < DIRECT_MIN_SIZE) return null;
-    // React Native Web renders chat images both as `<img>` and as a background-image.
-    if (element instanceof view.HTMLImageElement) {
-      return element.getAttribute("src") ? element : null;
-    }
-    if (element instanceof view.HTMLElement) {
-      const background = element.style.backgroundImage;
-      return background && /url\((['"]?)(.+?)\1\)/.test(background) ? element : null;
-    }
-    return null;
-  };
-
-  const onClick = (event: Event) => {
-    if (!(event.target instanceof Element)) return;
-    // The image itself, or an ancestor of the clicked text or overlay on top of it.
-    for (let node: Element | null = event.target, depth = 0; node && depth < 6; node = node.parentElement, depth++) {
-      const image = eligible(node);
-      if (image) {
-        event.preventDefault();
-        event.stopPropagation();
-        options.onAnnotate({ target: image });
-        return;
-      }
-    }
-  };
-
-  doc.addEventListener("click", onClick, true);
-  return () => {
-    doc.removeEventListener("click", onClick, true);
-  };
+/** The image URL painted by an element, inline or through a CSS class. */
+export function backgroundImageUrl(element: Element): string | null {
+  if (!(element instanceof element.ownerDocument.defaultView!.HTMLElement)) return null;
+  const inline = element.style.backgroundImage;
+  const background = inline || element.ownerDocument.defaultView!.getComputedStyle(element).backgroundImage;
+  return background ? /url\((['"]?)(.+?)\1\)/.exec(background)?.[2] ?? null : null;
 }
 
 /**

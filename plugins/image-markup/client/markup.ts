@@ -6,7 +6,6 @@ import {
   pasteImageInto,
   removeComposerImage,
   SELECTORS,
-  watchDirectAnnotate,
   watchLightboxes,
 } from "./dom";
 import { openEditor, type EditorHandle, type Translate } from "./editor";
@@ -20,12 +19,6 @@ interface Source {
   composer: HTMLTextAreaElement | null;
   /** The composer image this one came from, which the result can replace. */
   pill: Element | null;
-}
-
-/** The image URL an annotated element points at: a plain img, or an element painting one as a background. */
-function imageUrlFor(doc: Document, target: Element): string | null {
-  if (target instanceof doc.defaultView!.HTMLImageElement) return target.getAttribute("src");
-  return findLightboxImageUrl(target);
 }
 
 /** Adds the Annotate button to the app's image viewer. Returns a function that removes it. */
@@ -93,6 +86,7 @@ export function installImageMarkup(
     label: () => t("annotate"),
     buttonHtml: icon("annotate", 15),
     buttonClass: () => (getToolbarPosition() === "bottom" ? "pim-annotate-bottom" : ""),
+    autoOpen: getAlwaysShowAnnotate,
     onAnnotate: ({ lightbox, origin, composer }) => {
       const url = findLightboxImageUrl(lightbox);
       if (!url) {
@@ -105,23 +99,9 @@ export function installImageMarkup(
     },
   });
 
-  const stopDirect = watchDirectAnnotate({
-    doc,
-    enabled: getAlwaysShowAnnotate,
-    onAnnotate: ({ target }) => {
-      const url = imageUrlFor(doc, target);
-      if (!url) {
-        showToast(doc, t("errors.noImage"));
-        return;
-      }
-      void open({ url, composer: findComposerNear(doc, target, lastFocused), pill: null });
-    },
-  });
-
   return () => {
     editor?.close();
     stopWatching();
-    stopDirect();
     doc.removeEventListener("focusin", onFocusIn, true);
     removeStyles();
   };

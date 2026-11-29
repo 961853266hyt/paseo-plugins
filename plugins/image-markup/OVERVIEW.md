@@ -4,16 +4,19 @@ Paste or attach an image, click its thumbnail in the message box to open it, and
 
 The editor has:
 
-- **Pen** (P), **Arrow** (A), **Rectangle** (R) and **Text** (T) in six colors and three sizes. Text goes where you click; Enter finishes it, Shift+Enter starts a new line.
+- **Pen** (P), **Arrow** (A), **Rectangle** (R), **Circle** (O) and **Line** (L), plus **Text** (T), in six colors and three sizes. Text goes where you click; Enter finishes it, Shift+Enter starts a new line.
 - **Blur** (B) pixelates a region into coarse blocks, so passwords, tokens and names cannot be read back.
 - **Crop** (C) keeps the region you drag; a click with the tool clears the crop.
 - Undo and redo (Ctrl/Cmd+Z, Ctrl/Cmd+Shift+Z), Copy to the clipboard, and Download as PNG.
+- Zoom: pinch (trackpad) or the scroll wheel zooms, two-finger scroll, space or the middle
+  mouse button pans, and toolbar buttons zoom in, out and back to fit.
 - A **Toolbar position** setting (Settings > Plugins > Image markup) puts the toolbar and the
   Annotate button above or below the image; it defaults to above.
 - An **Always show Annotate on images** setting makes clicking a large image in the chat open
-  the annotation editor directly, skipping the viewer and its Annotate button.
+  the annotation editor directly: the image viewer closes itself as soon as it opens and the
+  editor takes over, skipping the Annotate button.
 
-**Add to message** (Ctrl/Cmd+Enter) puts the marked-up PNG, at the image's full resolution, into the message box of the chat it came from. When you opened an image from the message box, **Replace the original** (on by default) also removes the unmarked one. Images from sent messages and replies are added as a new attachment. Escape closes the editor without changes.
+**Add to message** (Ctrl/Cmd+Enter) puts the marked-up PNG, at the image's full resolution, into the message box of the chat it came from. When you opened an image from the message box, the unmarked original is replaced. Images from sent messages and replies are added as a new attachment. Escape closes the editor without changes.
 
 ## Setup
 
