@@ -153,120 +153,59 @@ export function watchLightboxes(options: LightboxWatcherOptions): () => void {
   };
 }
 
-export interface HoverAnnotateOptions {
+export interface DirectAnnotateOptions {
   doc: Document;
-  label: () => string;
-  buttonHtml: string;
-  /** Whether the floating button is active at all; read on every hover. */
+  /** Whether clicking an image opens the editor directly; read on every click. */
   enabled: () => boolean;
-  /** Where the button sits on the image; read on every hover. */
-  position: () => "top" | "bottom";
   onAnnotate: (input: { target: Element }) => void;
 }
 
-/** The smallest image side the floating Annotate button appears on; icons stay out. */
-const HOVER_MIN_SIZE = 120;
+/** The smallest image side direct annotation reacts to; icons stay out. */
+const DIRECT_MIN_SIZE = 120;
 
 /**
- * Shows a floating Annotate button while the pointer rests on a large image anywhere in the app,
- * so annotating does not require opening the image viewer first. The button is fixed-positioned
- * and owned entirely by the plugin; the app's DOM is never modified.
+ * While enabled, clicking a large image anywhere in the chat opens the annotation editor
+ * directly, instead of the app's image viewer plus its Annotate button. The click is captured
+ * before the app opens the viewer; the app's DOM is never modified.
  */
-export function watchHoverAnnotate(options: HoverAnnotateOptions): () => void {
+export function watchDirectAnnotate(options: DirectAnnotateOptions): () => void {
   const { doc } = options;
   const view = doc.defaultView!;
-  const button = doc.createElement("button");
-  button.type = "button";
-  button.className = `${ANNOTATE_BUTTON_CLASS} pim-float-annotate`;
-  button.dataset.testid = "image-markup-annotate-hover";
-  button.innerHTML = options.buttonHtml;
-  const text = options.label();
-  button.append(doc.createTextNode(text));
-  button.setAttribute("aria-label", text);
-  button.style.display = "none";
-  for (const type of ["pointerdown", "mousedown", "touchstart", "wheel"]) {
-    button.addEventListener(type, (event) => event.stopPropagation());
-  }
-
-  let current: Element | null = null;
-  let hideTimer: number | null = null;
-
-  const place = () => {
-    if (!current) return;
-    const rect = current.getBoundingClientRect();
-    if (Math.min(rect.width, rect.height) < HOVER_MIN_SIZE) return hide();
-    const bottom = options.position() === "bottom";
-    button.style.top = `${bottom ? rect.bottom - button.offsetHeight - 12 : rect.top + 12}px`;
-    button.style.left = `${rect.right - button.offsetWidth - 12}px`;
-  };
-  const show = (target: Element) => {
-    if (hideTimer !== null) {
-      view.clearTimeout(hideTimer);
-      hideTimer = null;
-    }
-    current = target;
-    button.style.display = "inline-flex";
-    place();
-  };
-  const hide = () => {
-    current = null;
-    button.style.display = "none";
-  };
-  const scheduleHide = () => {
-    if (hideTimer !== null) view.clearTimeout(hideTimer);
-    hideTimer = view.setTimeout(hide, 180);
-  };
 
   const eligible = (element: Element): Element | null => {
     if (!options.enabled()) return null;
-    if (!(element instanceof view.HTMLImageElement)) return null;
     if (element.closest(SELECTORS.lightbox) || element.closest(".pim-overlay")) return null;
     if (element.closest(SELECTORS.composerImagePill)) return null;
     const box = element.getBoundingClientRect();
-    if (Math.min(box.width, box.height) < HOVER_MIN_SIZE) return null;
-    if (!element.getAttribute("src")) return null;
-    return element;
-  };
-
-  const onOver = (event: Event) => {
-    if (!(event.target instanceof Element)) return;
-    if (event.target.closest(`.${ANNOTATE_BUTTON_CLASS}`)) return;
-    const image = eligible(event.target) ?? (event.target.closest("img") ? eligible(event.target.closest("img")!) : null);
-    if (image) show(image);
-  };
-  const onOut = (event: Event) => {
-    if (!current) return;
-    const e = event as PointerEvent;
-    const to = e.relatedTarget instanceof Element ? e.relatedTarget : null;
-    if (to && (to.closest(`.${ANNOTATE_BUTTON_CLASS}`) || (current.contains(to) || to === current))) return;
-    scheduleHide();
-  };
-  const onClick = (event: Event) => {
-    event.preventDefault();
-    event.stopPropagation();
-    const target = current;
-    hide();
-    if (target) options.onAnnotate({ target });
-  };
-
-  button.addEventListener("click", onClick);
-  button.addEventListener("pointerenter", () => {
-    if (hideTimer !== null) {
-      view.clearTimeout(hideTimer);
-      hideTimer = null;
+    if (Math.min(box.width, box.height) < DIRECT_MIN_SIZE) return null;
+    // React Native Web renders chat images both as `<img>` and as a background-image.
+    if (element instanceof view.HTMLImageElement) {
+      return element.getAttribute("src") ? element : null;
     }
-  });
-  button.addEventListener("pointerleave", scheduleHide);
-  doc.addEventListener("mouseover", onOver, true);
-  doc.addEventListener("mouseout", onOut, true);
-  view.addEventListener("resize", place);
-  doc.addEventListener("scroll", () => place(), true);
+    if (element instanceof view.HTMLElement) {
+      const background = element.style.backgroundImage;
+      return background && /url\((['"]?)(.+?)\1\)/.test(background) ? element : null;
+    }
+    return null;
+  };
 
-  doc.body.append(button);
+  const onClick = (event: Event) => {
+    if (!(event.target instanceof Element)) return;
+    // The image itself, or an ancestor of the clicked text or overlay on top of it.
+    for (let node: Element | null = event.target, depth = 0; node && depth < 6; node = node.parentElement, depth++) {
+      const image = eligible(node);
+      if (image) {
+        event.preventDefault();
+        event.stopPropagation();
+        options.onAnnotate({ target: image });
+        return;
+      }
+    }
+  };
+
+  doc.addEventListener("click", onClick, true);
   return () => {
-    hide();
-    view.removeEventListener("resize", place);
-    button.remove();
+    doc.removeEventListener("click", onClick, true);
   };
 }
 

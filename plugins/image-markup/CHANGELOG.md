@@ -5,8 +5,8 @@
 - A **Toolbar position** setting (Settings > Plugins > Image markup > Settings) puts the editor
   toolbar and the Annotate button above or below the image. It defaults to above and is saved
   per host.
-- An **Always show Annotate on images** setting shows a floating Annotate button when you hover
-  any large image in the chat, without opening the image viewer first. It defaults to off.
+- An **Always show Annotate on images** setting (default off) makes clicking a large image in
+  the chat open the annotation editor directly, skipping the image viewer and its Annotate button.
 
 ## 0.1.0
 

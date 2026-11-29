@@ -11,15 +11,6 @@ const CSS = `
 }
 .pim-annotate:hover { background: rgba(39,39,42,0.95); }
 .pim-annotate-bottom { top: auto; bottom: 12px; }
-.pim-float-annotate {
-  position: fixed; top: auto; left: auto; z-index: 2147483000;
-  display: none; align-items: center; gap: 6px;
-  padding: 7px 12px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.18);
-  background: rgba(24,24,27,0.85); color: #fafafa; cursor: pointer;
-  font: 500 13px/1 system-ui, -apple-system, "Segoe UI", sans-serif;
-  box-shadow: 0 4px 16px rgba(0,0,0,0.4);
-}
-.pim-float-annotate:hover { background: rgba(39,39,42,0.95); }
 .pim-overlay {
   position: fixed; inset: 0; z-index: 2147483000;
   display: flex; flex-direction: column;

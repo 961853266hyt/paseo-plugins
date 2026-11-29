@@ -29,8 +29,8 @@
     "hint": "Where the editor toolbar and Annotate button sit, above or below the image.",
     "top": "Top",
     "bottom": "Bottom",
-    "alwaysShow": "Always show Annotate on images",
-    "alwaysShowHint": "Show an Annotate button when you hover any image in the chat, without opening the viewer first."
+    "alwaysShow": "Annotate images directly",
+    "alwaysShowHint": "Clicking an image in the chat opens the annotation editor instead of the image viewer."
   },
   "errors": {
     "noImage": "No image to annotate here.",

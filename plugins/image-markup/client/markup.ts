@@ -6,7 +6,7 @@ import {
   pasteImageInto,
   removeComposerImage,
   SELECTORS,
-  watchHoverAnnotate,
+  watchDirectAnnotate,
   watchLightboxes,
 } from "./dom";
 import { openEditor, type EditorHandle, type Translate } from "./editor";
@@ -22,7 +22,7 @@ interface Source {
   pill: Element | null;
 }
 
-/** The image URL an annotated element points at: a plain img, or the app's viewer. */
+/** The image URL an annotated element points at: a plain img, or an element painting one as a background. */
 function imageUrlFor(doc: Document, target: Element): string | null {
   if (target instanceof doc.defaultView!.HTMLImageElement) return target.getAttribute("src");
   return findLightboxImageUrl(target);
@@ -105,12 +105,9 @@ export function installImageMarkup(
     },
   });
 
-  const stopHover = watchHoverAnnotate({
+  const stopDirect = watchDirectAnnotate({
     doc,
-    label: () => t("annotate"),
-    buttonHtml: icon("annotate", 15),
     enabled: getAlwaysShowAnnotate,
-    position: getToolbarPosition,
     onAnnotate: ({ target }) => {
       const url = imageUrlFor(doc, target);
       if (!url) {
@@ -124,7 +121,7 @@ export function installImageMarkup(
   return () => {
     editor?.close();
     stopWatching();
-    stopHover();
+    stopDirect();
     doc.removeEventListener("focusin", onFocusIn, true);
     removeStyles();
   };

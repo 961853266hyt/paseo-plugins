@@ -10,8 +10,8 @@ The editor has:
 - Undo and redo (Ctrl/Cmd+Z, Ctrl/Cmd+Shift+Z), Copy to the clipboard, and Download as PNG.
 - A **Toolbar position** setting (Settings > Plugins > Image markup) puts the toolbar and the
   Annotate button above or below the image; it defaults to above.
-- An **Always show Annotate on images** setting shows a floating Annotate button when you hover
-  any large image in the chat, without opening the viewer first.
+- An **Always show Annotate on images** setting makes clicking a large image in the chat open
+  the annotation editor directly, skipping the viewer and its Annotate button.
 
 **Add to message** (Ctrl/Cmd+Enter) puts the marked-up PNG, at the image's full resolution, into the message box of the chat it came from. When you opened an image from the message box, **Replace the original** (on by default) also removes the unmarked one. Images from sent messages and replies are added as a new attachment. Escape closes the editor without changes.
 
