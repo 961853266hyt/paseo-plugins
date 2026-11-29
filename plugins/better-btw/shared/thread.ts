@@ -24,6 +24,8 @@ export const exchangeSchema = exchangeSummarySchema.extend({
   /** The model that answered, as Claude Code reports it, or the one requested until it does. */
   model: z.string().nullable(),
   askedAt: z.number(),
+  /** From asking until now, or until it settled. Measured on the daemon, so client clocks do not matter. */
+  elapsedMs: z.number(),
 });
 export type Exchange = z.infer<typeof exchangeSchema>;
 

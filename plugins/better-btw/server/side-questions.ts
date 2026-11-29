@@ -50,7 +50,9 @@ export interface SideQuestionService {
   dispose(): void;
 }
 
-interface Entry extends Exchange {
+interface Entry extends Omit<Exchange, "elapsedMs"> {
+  /** When it stopped answering; null while it is answering. */
+  settledAt: number | null;
   /** Answered with a real answer, so later side questions replay it. */
   replayable: boolean;
   controller: AbortController | null;
@@ -108,6 +110,7 @@ export function createSideQuestionService(deps: SideQuestionDeps): SideQuestionS
   function finish(entry: Entry, outcome: AnswerOutcome): void {
     // Stopped or forgotten while it ran: the outcome no longer applies.
     if (entry.status !== "answering") return;
+    entry.settledAt = deps.now();
     switch (outcome.kind) {
       case "answered":
         entry.status = "answered";
@@ -235,6 +238,7 @@ export function createSideQuestionService(deps: SideQuestionDeps): SideQuestionS
         error: null,
         model: null,
         askedAt: deps.now(),
+        settledAt: null,
         replayable: false,
         controller,
       };
@@ -247,13 +251,14 @@ export function createSideQuestionService(deps: SideQuestionDeps): SideQuestionS
     thread(agentId, focusId) {
       const entries = threads.get(agentId) ?? [];
       const focus = entries.find((entry) => entry.id === focusId) ?? entries.at(-1) ?? null;
-      return { exchanges: entries.map(summarize), focus: focus ? publish(focus) : null };
+      return { exchanges: entries.map(summarize), focus: focus ? publish(focus, deps.now()) : null };
     },
 
     stop(agentId, exchangeId) {
       const entry = threads.get(agentId)?.find((candidate) => candidate.id === exchangeId);
       if (!entry || entry.status !== "answering") return;
       entry.status = "stopped";
+      entry.settledAt = deps.now();
       entry.controller?.abort();
     },
 
@@ -279,7 +284,7 @@ function summarize(entry: Entry): ExchangeSummary {
   return { id: entry.id, question: entry.question, status: entry.status };
 }
 
-function publish(entry: Entry): Exchange {
+function publish(entry: Entry, now: number): Exchange {
   return {
     id: entry.id,
     question: entry.question,
@@ -288,6 +293,7 @@ function publish(entry: Entry): Exchange {
     error: entry.error,
     model: entry.model,
     askedAt: entry.askedAt,
+    elapsedMs: (entry.settledAt ?? now) - entry.askedAt,
   };
 }
 

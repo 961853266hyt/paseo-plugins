@@ -189,6 +189,13 @@ function ExchangeView({ agentId, exchange, theme, styles, onDismiss, footer }: E
   const toast = useToast();
   const t = useText();
   const answering = exchange.status === "answering";
+  const seconds = String(Math.round(exchange.elapsedMs / 1000));
+  const details = [
+    exchange.model,
+    exchange.status === "answered" ? t("thread.seconds", { seconds }) : null,
+  ]
+    .filter(Boolean)
+    .join(" · ");
   const answer = useRevealedText(exchange.answer, answering ? "streaming" : "complete");
 
   const stopAnswer = useMutation({
@@ -234,7 +241,7 @@ function ExchangeView({ agentId, exchange, theme, styles, onDismiss, footer }: E
       {answering && !answer ? (
         <View style={styles.status}>
           <ActivityIndicator size="small" color={theme.colors.foregroundMuted} />
-          <Text style={styles.muted}>{t("thread.answering")}</Text>
+          <Text style={styles.muted}>{t("thread.answering", { seconds })}</Text>
         </View>
       ) : null}
       {exchange.status === "failed" ? (
@@ -246,9 +253,9 @@ function ExchangeView({ agentId, exchange, theme, styles, onDismiss, footer }: E
         <Text style={styles.muted}>{t("thread.stopped")}</Text>
       ) : null}
       <View style={styles.footer}>
-        {exchange.model ? (
+        {details ? (
           <Text style={[styles.muted, styles.model]} numberOfLines={1}>
-            {exchange.model}
+            {details}
           </Text>
         ) : null}
         {answering ? (

@@ -35,7 +35,9 @@ function answered(text: string): AnswerOutcome {
   return { kind: "answered", text, model: "claude-opus-5-5", replayable: true };
 }
 
-function setup(options: { settings?: SideQuestionSettings; context?: AgentContext } = {}) {
+function setup(
+  options: { settings?: SideQuestionSettings; context?: AgentContext; now?: () => number } = {},
+) {
   const jobs: AnswerJob[] = [];
   const replies: Array<ReturnType<typeof deferred<AnswerOutcome>>> = [];
   let next = 0;
@@ -48,7 +50,7 @@ function setup(options: { settings?: SideQuestionSettings; context?: AgentContex
       return reply.promise;
     },
     createId: () => `x${++next}`,
-    now: () => 1_000,
+    now: options.now ?? (() => 1_000),
     log: () => {},
     logError: () => {},
   });
@@ -86,8 +88,35 @@ describe("ask", () => {
         error: null,
         model: "claude-opus-5-5",
         askedAt: 1_000,
+        elapsedMs: 0,
       },
     });
+  });
+
+  test("counts the time until the answer arrives, then keeps it", async () => {
+    let time = 1_000;
+    const { service, replies, load } = setup({ now: () => time });
+    service.ask("agent-1", "which file?", load);
+    await flushPromises();
+    time = 4_000;
+    expect(service.thread("agent-1", null).focus).toMatchObject({ status: "answering", elapsedMs: 3_000 });
+
+    time = 6_000;
+    replies[0]!.resolve(answered("It is auth.ts."));
+    await flushPromises();
+    time = 60_000;
+    expect(service.thread("agent-1", null).focus).toMatchObject({ status: "answered", elapsedMs: 5_000 });
+  });
+
+  test("stops counting when a side question is stopped", async () => {
+    let time = 1_000;
+    const { service, load } = setup({ now: () => time });
+    const id = service.ask("agent-1", "which file?", load);
+    await flushPromises();
+    time = 3_000;
+    service.stop("agent-1", id);
+    time = 60_000;
+    expect(service.thread("agent-1", null).focus).toMatchObject({ status: "stopped", elapsedMs: 2_000 });
   });
 
   test("answers other agents with the fallback model", async () => {
