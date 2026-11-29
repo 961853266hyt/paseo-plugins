@@ -6,12 +6,13 @@ import {
   pasteImageInto,
   removeComposerImage,
   SELECTORS,
+  watchHoverAnnotate,
   watchLightboxes,
 } from "./dom";
 import { openEditor, type EditorHandle, type Translate } from "./editor";
 import { icon } from "./icons";
 import { ensureStyles, showToast } from "./styles";
-import { getToolbarPosition } from "./settingsState";
+import { getAlwaysShowAnnotate, getToolbarPosition } from "./settingsState";
 
 interface Source {
   url: string;
@@ -21,11 +22,20 @@ interface Source {
   pill: Element | null;
 }
 
+/** The image URL an annotated element points at: a plain img, or the app's viewer. */
+function imageUrlFor(doc: Document, target: Element): string | null {
+  if (target instanceof doc.defaultView!.HTMLImageElement) return target.getAttribute("src");
+  return findLightboxImageUrl(target);
+}
+
 /** Adds the Annotate button to the app's image viewer. Returns a function that removes it. */
 export function installImageMarkup(
   doc: Document,
   t: Translate,
-  readToolbarPosition: () => Promise<"top" | "bottom"> = async () => getToolbarPosition(),
+  readPreferences: () => Promise<{ position: "top" | "bottom"; alwaysShow: boolean }> = async () => ({
+    position: getToolbarPosition(),
+    alwaysShow: getAlwaysShowAnnotate(),
+  }),
 ): () => void {
   const removeStyles = ensureStyles(doc);
   let editor: EditorHandle | null = null;
@@ -47,14 +57,17 @@ export function installImageMarkup(
       return;
     }
     const name = `annotated-${new Date().toISOString().replace(/[:.]/g, "-").slice(0, 19)}`;
-    const toolbarPosition = await readToolbarPosition().catch(() => getToolbarPosition());
+    const prefs = await readPreferences().catch(() => ({
+      position: getToolbarPosition(),
+      alwaysShow: getAlwaysShowAnnotate(),
+    }));
     editor = openEditor({
       doc,
       image: loaded.image,
       size: { width: loaded.width, height: loaded.height },
       name,
       t,
-      toolbarPosition,
+      toolbarPosition: prefs.position,
       canReplace: source.pill !== null,
       send: source.composer
         ? async (png, replaceOriginal) => {
@@ -79,6 +92,7 @@ export function installImageMarkup(
     doc,
     label: () => t("annotate"),
     buttonHtml: icon("annotate", 15),
+    buttonClass: () => (getToolbarPosition() === "bottom" ? "pim-annotate-bottom" : ""),
     onAnnotate: ({ lightbox, origin, composer }) => {
       const url = findLightboxImageUrl(lightbox);
       if (!url) {
@@ -91,9 +105,26 @@ export function installImageMarkup(
     },
   });
 
+  const stopHover = watchHoverAnnotate({
+    doc,
+    label: () => t("annotate"),
+    buttonHtml: icon("annotate", 15),
+    enabled: getAlwaysShowAnnotate,
+    position: getToolbarPosition,
+    onAnnotate: ({ target }) => {
+      const url = imageUrlFor(doc, target);
+      if (!url) {
+        showToast(doc, t("errors.noImage"));
+        return;
+      }
+      void open({ url, composer: findComposerNear(doc, target, lastFocused), pill: null });
+    },
+  });
+
   return () => {
     editor?.close();
     stopWatching();
+    stopHover();
     doc.removeEventListener("focusin", onFocusIn, true);
     removeStyles();
   };

@@ -26,9 +26,11 @@
   "textPlaceholder": "输入文字，回车完成",
   "settings": {
     "title": "工具栏位置",
-    "hint": "编辑器工具栏在图片上方还是下方。",
+    "hint": "编辑器工具栏和标注按钮在图片上方还是下方。",
     "top": "顶部",
-    "bottom": "底部"
+    "bottom": "底部",
+    "alwaysShow": "图片上常显标注按钮",
+    "alwaysShowHint": "鼠标悬停在聊天里的图片上时直接显示标注按钮，无需先打开查看器。"
   },
   "errors": {
     "noImage": "这里没有可标注的图片。",

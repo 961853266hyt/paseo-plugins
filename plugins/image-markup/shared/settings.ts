@@ -9,5 +9,8 @@ export const preferences = defineSettings({
   id: "display",
   scope: "host",
   version: 1,
-  schema: z.object({ toolbarPosition: toolbarPositionSchema.default("top") }),
+  schema: z.object({
+    toolbarPosition: toolbarPositionSchema.default("top"),
+    alwaysShowAnnotate: z.boolean().default(false),
+  }),
 });
