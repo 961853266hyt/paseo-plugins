@@ -52,6 +52,11 @@ const CSS = `
 }
 .pim-status { min-height: 20px; padding: 0 12px 10px; color: #fca5a5; text-align: center; }
 .pim-status[data-kind="info"] { color: #a1a1aa; }
+.pim-overlay[data-toolbar-position="bottom"] .pim-stage { order: 1; }
+.pim-overlay[data-toolbar-position="bottom"] .pim-status { order: 2; }
+.pim-overlay[data-toolbar-position="bottom"] .pim-toolbar {
+  order: 3; border-bottom: none; border-top: 1px solid rgba(255,255,255,0.1);
+}
 .pim-toast {
   position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 2147483001;
   max-width: min(90vw, 520px); padding: 10px 14px; border-radius: 10px;

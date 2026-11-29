@@ -8,6 +8,8 @@ The editor has:
 - **Blur** (B) pixelates a region into coarse blocks, so passwords, tokens and names cannot be read back.
 - **Crop** (C) keeps the region you drag; a click with the tool clears the crop.
 - Undo and redo (Ctrl/Cmd+Z, Ctrl/Cmd+Shift+Z), Copy to the clipboard, and Download as PNG.
+- A **Toolbar position** setting (Settings > Plugins > Image markup) puts the toolbar above or
+  below the image; it defaults to above.
 
 **Add to message** (Ctrl/Cmd+Enter) puts the marked-up PNG, at the image's full resolution, into the message box of the chat it came from. When you opened an image from the message box, **Replace the original** (on by default) also removes the unmarked one. Images from sent messages and replies are added as a new attachment. Escape closes the editor without changes.
 

@@ -24,6 +24,12 @@
   "send": "Add to message",
   "replaceOriginal": "Replace the original",
   "textPlaceholder": "Type, then Enter",
+  "settings": {
+    "title": "Toolbar position",
+    "hint": "Where the editor toolbar sits, above or below the image.",
+    "top": "Top",
+    "bottom": "Bottom"
+  },
   "errors": {
     "noImage": "No image to annotate here.",
     "loadFailed": "Could not open this image: {{error}}",

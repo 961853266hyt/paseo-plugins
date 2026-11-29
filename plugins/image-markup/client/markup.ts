@@ -11,6 +11,7 @@ import {
 import { openEditor, type EditorHandle, type Translate } from "./editor";
 import { icon } from "./icons";
 import { ensureStyles, showToast } from "./styles";
+import { getToolbarPosition } from "./settingsState";
 
 interface Source {
   url: string;
@@ -21,7 +22,11 @@ interface Source {
 }
 
 /** Adds the Annotate button to the app's image viewer. Returns a function that removes it. */
-export function installImageMarkup(doc: Document, t: Translate): () => void {
+export function installImageMarkup(
+  doc: Document,
+  t: Translate,
+  readToolbarPosition: () => Promise<"top" | "bottom"> = async () => getToolbarPosition(),
+): () => void {
   const removeStyles = ensureStyles(doc);
   let editor: EditorHandle | null = null;
   let lastFocused: HTMLTextAreaElement | null = null;
@@ -42,12 +47,14 @@ export function installImageMarkup(doc: Document, t: Translate): () => void {
       return;
     }
     const name = `annotated-${new Date().toISOString().replace(/[:.]/g, "-").slice(0, 19)}`;
+    const toolbarPosition = await readToolbarPosition().catch(() => getToolbarPosition());
     editor = openEditor({
       doc,
       image: loaded.image,
       size: { width: loaded.width, height: loaded.height },
       name,
       t,
+      toolbarPosition,
       canReplace: source.pill !== null,
       send: source.composer
         ? async (png, replaceOriginal) => {

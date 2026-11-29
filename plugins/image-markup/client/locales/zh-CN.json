@@ -24,6 +24,12 @@
   "send": "添加到消息",
   "replaceOriginal": "替换原图",
   "textPlaceholder": "输入文字，回车完成",
+  "settings": {
+    "title": "工具栏位置",
+    "hint": "编辑器工具栏在图片上方还是下方。",
+    "top": "顶部",
+    "bottom": "底部"
+  },
   "errors": {
     "noImage": "这里没有可标注的图片。",
     "loadFailed": "无法打开这张图片：{{error}}",

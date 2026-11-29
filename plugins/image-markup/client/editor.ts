@@ -14,6 +14,7 @@ import {
 import type { TextKey } from "./i18n";
 import { icon, type IconName } from "./icons";
 import { exportPng, renderScene, TEXT_LINE_HEIGHT, textFont } from "./render";
+import type { ToolbarPosition } from "../shared/settings";
 
 export type Tool = "pen" | "arrow" | "rect" | "text" | "blur" | "crop";
 
@@ -41,6 +42,8 @@ export interface EditorOptions {
   send: ((png: Blob, replaceOriginal: boolean) => Promise<void>) | null;
   /** Offer to replace the composer image the editor was opened from. */
   canReplace: boolean;
+  /** Where the toolbar sits; defaults to above the image. */
+  toolbarPosition?: ToolbarPosition;
   onClose?: () => void;
 }
 
@@ -99,6 +102,7 @@ export function openEditor(options: EditorOptions): EditorHandle {
   root.setAttribute("aria-modal", "true");
   root.setAttribute("aria-label", t("editorTitle"));
   root.dataset.testid = "image-markup-editor";
+  root.dataset.toolbarPosition = options.toolbarPosition ?? "top";
 
   const toolbar = el("div", "pim-toolbar");
   const toolGroup = el("div", "pim-group");

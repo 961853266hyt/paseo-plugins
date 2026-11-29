@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.0
+
+- A **Toolbar position** setting (Settings > Plugins > Image markup > Settings) puts the editor
+  toolbar above or below the image. It defaults to above and is saved per host.
+
 ## 0.1.0
 
 First release.
