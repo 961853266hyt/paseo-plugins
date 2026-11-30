@@ -200,9 +200,12 @@ describe("properties panel", () => {
     });
     expect(rows()).toEqual(["6 Desktop", "20 heromain", "34 ctabutton", "20 footfooter"]);
 
-    // Folding a row hides what it holds.
-    (pane.querySelector('[data-layer="desktop/hero"] .dc-tree-fold') as HTMLButtonElement).click();
+    // Folding a row hides what it holds, and the keys stay with the canvas.
+    const foldHero = pane.querySelector('[data-layer="desktop/hero"] .dc-tree-fold') as HTMLButtonElement;
+    foldHero.focus();
+    foldHero.click();
     expect(rows()).toEqual(["6 Desktop", "20 heromain", "20 footfooter"]);
+    expect(document.activeElement).toBe(host.querySelector(".dc-root"));
     (pane.querySelector('[data-layer="desktop/hero"] .dc-tree-fold') as HTMLButtonElement).click();
 
     const cta = () => pane.querySelector('[data-layer="desktop/cta"]') as HTMLElement;
@@ -212,6 +215,8 @@ describe("properties panel", () => {
     cta().click();
     expect(host.querySelector(".dc-btn.dc-on[data-tool]")?.getAttribute("data-tool")).toBe("move");
     expect(toPage.at(-1)).toMatchObject({ type: "select", id: "cta" });
+    // The page takes the keys, so the arrows nudge what the row selected.
+    expect(document.activeElement).toBe(frame);
 
     expect(props.hidden).toBe(true);
     const styles = { color: "rgb(0, 0, 0)", "background-color": "rgba(0, 0, 0, 0)", padding: "8px 16px", margin: "0px", "font-family": '"Inter", sans-serif', "font-size": "13.3333px", "font-weight": "600", "line-height": "normal", "border-radius": "0px", opacity: "1", display: "inline-block" };

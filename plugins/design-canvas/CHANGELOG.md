@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- Fixed the arrow keys not moving an element selected from the Properties panel
+- Fixed canvas shortcuts stopping after folding a row in the Properties panel
+- Fixed the selected row in the Properties panel scrolling out of view when the properties below it appear
+
 ## [0.5.0] - 2026-11-30
 
 ### Added

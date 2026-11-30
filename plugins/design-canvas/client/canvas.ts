@@ -918,6 +918,8 @@ export function mountCanvas(options: CanvasOptions): CanvasHandle {
     if (mode !== "move") setMode("move");
     for (const other of boards.values()) if (other !== board && other.ready) post(other, { type: "select", id: null });
     post(board, { type: "select", id });
+    // The arrow keys nudge from inside the page, as after a click on the element there.
+    board.frame?.focus({ preventScroll: true });
   }
 
   function onSelection(board: Board, node: Selection | null): void {
@@ -954,6 +956,8 @@ export function mountCanvas(options: CanvasOptions): CanvasHandle {
   function renderTree(reveal = false): void {
     if (!propertiesShown()) return;
     const scroll = tree.scrollTop;
+    // The focused fold button goes with the rows; keep the keys on the canvas.
+    const hadFocus = tree.contains(doc.activeElement);
     tree.innerHTML = "";
     let named = 0;
     for (const artboard of design?.artboards ?? []) {
@@ -989,9 +993,11 @@ export function mountCanvas(options: CanvasOptions): CanvasHandle {
       for (const root of children.get(-1) ?? []) add(root, 1);
     }
     if (named === 0 && (design?.artboards.length ?? 0) > 0) tree.append(el("div", "dc-side-empty", t("noLayers")));
+    if (hadFocus) root.focus({ preventScroll: true });
+    // The properties below the tree take room from it, so lay them out before revealing the row.
+    renderProps();
     tree.scrollTop = scroll;
     if (reveal) tree.querySelector<HTMLElement>(".dc-tree-row.dc-on")?.scrollIntoView?.({ block: "nearest" });
-    renderProps();
   }
 
   /** The selected element's box, text and the styles worth knowing, leaving out the defaults. */
