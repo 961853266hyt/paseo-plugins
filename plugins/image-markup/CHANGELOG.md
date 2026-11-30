@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-01
+
 ### Added
 
 - Added Circle (O) and Line (L) tools ([#7](https://github.com/961853266hyt/paseo-plugins/pull/7), thanks [@benjaminfrombe](https://github.com/benjaminfrombe))
@@ -39,5 +41,6 @@ First release.
   the message box, can replace the original. Copy and Download are there too.
 - Web and desktop app, Paseo 0.12 or later, in English or Simplified Chinese on Paseo 0.13.
 
-[Unreleased]: https://github.com/961853266hyt/paseo-plugins/compare/image-markup-v0.2.0...HEAD
+[Unreleased]: https://github.com/961853266hyt/paseo-plugins/compare/image-markup-v0.3.0...HEAD
+[0.3.0]: https://github.com/961853266hyt/paseo-plugins/compare/image-markup-v0.2.0...image-markup-v0.3.0
 [0.2.0]: https://github.com/961853266hyt/paseo-plugins/compare/image-markup-v0.1.0...image-markup-v0.2.0
