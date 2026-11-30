@@ -1,5 +1,15 @@
 # Changelog
 
+## [Unreleased]
+
+### Added
+
+- Added editor shortcuts: 1–6 pick a color, [ and ] change the size, Ctrl/Cmd+C copies and Ctrl/Cmd+S downloads; button tooltips show them
+
+### Changed
+
+- Moved the editor toolbar and the Annotate button below the image, clear of the macOS window buttons ([#6](https://github.com/961853266hyt/paseo-plugins/issues/6), thanks [@benjaminfrombe](https://github.com/benjaminfrombe))
+
 ## 0.1.0
 
 First release.

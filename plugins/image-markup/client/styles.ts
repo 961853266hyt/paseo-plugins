@@ -3,7 +3,7 @@ const STYLE_ID = "paseo-image-markup-styles";
 /** Prefixed `pim-` so nothing collides with the app's generated class names. */
 const CSS = `
 .pim-annotate {
-  position: absolute; top: 12px; left: 12px; z-index: 10;
+  position: absolute; bottom: 12px; left: 12px; z-index: 10;
   display: inline-flex; align-items: center; gap: 6px;
   padding: 7px 12px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.18);
   background: rgba(24,24,27,0.85); color: #fafafa; cursor: pointer;
@@ -18,7 +18,7 @@ const CSS = `
 }
 .pim-toolbar {
   display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
-  padding: 10px 12px; border-bottom: 1px solid rgba(255,255,255,0.1);
+  padding: 10px 12px; border-top: 1px solid rgba(255,255,255,0.1);
 }
 .pim-group { display: flex; align-items: center; gap: 2px; }
 .pim-sep { width: 1px; height: 22px; background: rgba(255,255,255,0.14); margin: 0 4px; }

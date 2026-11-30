@@ -28,6 +28,9 @@ const TOOLS: readonly { tool: Tool; key: string; icon: IconName }[] = [
 
 export const COLORS = ["#ef4444", "#f59e0b", "#22c55e", "#3b82f6", "#ffffff", "#111111"] as const;
 
+/** How the Ctrl/Cmd shortcuts read in tooltips. */
+const MOD = typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent) ? "⌘" : "Ctrl+";
+
 export type Translate = (key: TextKey, values?: Readonly<Record<string, string>>) => string;
 
 export interface EditorOptions {
@@ -79,10 +82,10 @@ export function openEditor(options: EditorOptions): EditorHandle {
     return node;
   };
 
-  const button = (label: string, iconName: IconName | null, onClick: () => void, text?: string) => {
+  const button = (label: string, iconName: IconName | null, onClick: () => void, text?: string, shortcut?: string) => {
     const node = el("button", "pim-btn");
     node.type = "button";
-    node.title = label;
+    node.title = shortcut ? `${label} (${shortcut})` : label;
     node.setAttribute("aria-label", label);
     if (iconName) node.innerHTML = icon(iconName);
     if (text) node.append(doc.createTextNode(text));
@@ -112,18 +115,14 @@ export function openEditor(options: EditorOptions): EditorHandle {
 
   const colorGroup = el("div", "pim-group");
   const colorButtons = new Map<string, HTMLButtonElement>();
-  for (const value of COLORS) {
-    const node = button(t("color", { color: value }), null, () => {
-      color = value;
-      if (textEdit) textEdit.color = value;
-      sync();
-    });
+  COLORS.forEach((value, index) => {
+    const node = button(t("color", { color: value }), null, () => setColor(value), undefined, String(index + 1));
     const swatch = el("span", "pim-swatch");
     swatch.style.background = value;
     node.append(swatch);
     colorButtons.set(value, node);
     colorGroup.append(node);
-  }
+  });
 
   const sizeGroup = el("div", "pim-group");
   const sizeButtons = new Map<number, HTMLButtonElement>();
@@ -131,7 +130,7 @@ export function openEditor(options: EditorOptions): EditorHandle {
     const node = button(t(`sizes.${value}`), null, () => {
       step = value;
       sync();
-    });
+    }, undefined, "[ ]");
     const dot = el("span", "pim-dot");
     dot.style.width = dot.style.height = `${[5, 9, 14][value - 1]}px`;
     node.append(dot);
@@ -139,8 +138,8 @@ export function openEditor(options: EditorOptions): EditorHandle {
     sizeGroup.append(node);
   }
 
-  const undoButton = button(t("undo"), "undo", () => undo());
-  const redoButton = button(t("redo"), "redo", () => redo());
+  const undoButton = button(t("undo"), "undo", () => undo(), undefined, `${MOD}Z`);
+  const redoButton = button(t("redo"), "redo", () => redo(), undefined, `${MOD}⇧Z`);
 
   const replaceLabel = el("label", "pim-check");
   const replaceBox = el("input");
@@ -151,11 +150,11 @@ export function openEditor(options: EditorOptions): EditorHandle {
   });
   replaceLabel.append(replaceBox, doc.createTextNode(t("replaceOriginal")));
 
-  const cancelButton = button(t("cancel"), "close", () => close());
+  const cancelButton = button(t("cancel"), "close", () => close(), undefined, "Esc");
   const canCopy = typeof ClipboardItem !== "undefined" && !!doc.defaultView?.navigator.clipboard?.write;
-  const copyButton = button(t("copy"), "copy", () => void copy());
-  const downloadButton = button(t("download"), "download", () => void download());
-  const sendButton = button(t("send"), null, () => void send(), t("send"));
+  const copyButton = button(t("copy"), "copy", () => void copy(), undefined, `${MOD}C`);
+  const downloadButton = button(t("download"), "download", () => void download(), undefined, `${MOD}S`);
+  const sendButton = button(t("send"), null, () => void send(), t("send"), `${MOD}Enter`);
   sendButton.classList.add("pim-primary");
   sendButton.dataset.testid = "image-markup-send";
 
@@ -180,7 +179,8 @@ export function openEditor(options: EditorOptions): EditorHandle {
   status.setAttribute("aria-live", "polite");
   if (!options.send) setStatus(t("errors.noComposer"), "info");
 
-  root.append(toolbar, stage, status);
+  // The toolbar sits below the image: at the top it ran under the macOS window buttons.
+  root.append(stage, status, toolbar);
   doc.body.append(root);
 
   // ── Drawing ─────────────────────────────────────────────────────────────────────────────────
@@ -232,6 +232,12 @@ export function openEditor(options: EditorOptions): EditorHandle {
   function setTool(next: Tool): void {
     commitText();
     tool = next;
+    sync();
+  }
+
+  function setColor(next: string): void {
+    color = next;
+    if (textEdit) textEdit.color = next;
     sync();
   }
 
@@ -437,10 +443,17 @@ export function openEditor(options: EditorOptions): EditorHandle {
     else if (mod && event.key === "Enter") void send();
     else if (mod && event.key.toLowerCase() === "z") (event.shiftKey ? redo : undo)();
     else if (mod && event.key.toLowerCase() === "y") redo();
+    else if (mod && event.key.toLowerCase() === "c" && canCopy) void copy();
+    else if (mod && event.key.toLowerCase() === "s") void download();
     else if (!mod && !event.altKey) {
       const entry = TOOLS.find((item) => item.key === event.key.toLowerCase());
+      const colorIndex = Number(event.key) - 1;
       if (entry) setTool(entry.tool);
-      else handled = false;
+      else if (colorIndex >= 0 && colorIndex < COLORS.length) setColor(COLORS[colorIndex]!);
+      else if (event.key === "[" || event.key === "]") {
+        step = Math.min(3, Math.max(1, step + (event.key === "]" ? 1 : -1))) as 1 | 2 | 3;
+        sync();
+      } else handled = false;
     } else handled = false;
     // While the editor is open, the app behind it gets no keys.
     event.stopPropagation();

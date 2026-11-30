@@ -5,14 +5,16 @@ OVERVIEW.md, so change both together. -->
 
 A [Paseo](https://paseo.sh) plugin to annotate chat images. Image markup lets you mark up a screenshot before you send it to an agent, without leaving Paseo: draw on it, point at things, hide secrets, crop it, and the result lands in your message box.
 
-Paste or attach an image, click its thumbnail in the message box to open it, and press **Annotate** in the top-left corner of the viewer. The same button appears on images in sent messages and in the agent's replies.
+Paste or attach an image, click its thumbnail in the message box to open it, and press **Annotate** in the bottom-left corner of the viewer. The same button appears on images in sent messages and in the agent's replies.
 
 The editor has:
 
 - **Pen** (P), **Arrow** (A), **Rectangle** (R) and **Text** (T) in six colors and three sizes. Text goes where you click; Enter finishes it, Shift+Enter starts a new line.
 - **Blur** (B) pixelates a region into coarse blocks, so passwords, tokens and names cannot be read back.
 - **Crop** (C) keeps the region you drag; a click with the tool clears the crop.
-- Undo and redo (Ctrl/Cmd+Z, Ctrl/Cmd+Shift+Z), Copy to the clipboard, and Download as PNG.
+- 1–6 pick a color and [ / ] change the size.
+- Undo and redo (Ctrl/Cmd+Z, Ctrl/Cmd+Shift+Z), Copy to the clipboard (Ctrl/Cmd+C), and Download as PNG (Ctrl/Cmd+S).
+- The toolbar sits below the image.
 
 **Add to message** (Ctrl/Cmd+Enter) puts the marked-up PNG, at the image's full resolution, into the message box of the chat it came from. When you opened an image from the message box, **Replace the original** (on by default) also removes the unmarked one. Images from sent messages and replies are added as a new attachment. Escape closes the editor without changes.
 
