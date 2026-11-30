@@ -5,6 +5,8 @@
     "pen": "Pen",
     "arrow": "Arrow",
     "rect": "Rectangle",
+    "circle": "Circle",
+    "line": "Line",
     "text": "Text",
     "blur": "Blur",
     "crop": "Crop"
@@ -18,6 +20,9 @@
   "colors": "Colors",
   "undo": "Undo",
   "redo": "Redo",
+  "zoomIn": "Zoom in",
+  "zoomOut": "Zoom out",
+  "zoomReset": "Fit to window",
   "cancel": "Cancel",
   "copy": "Copy",
   "copied": "Copied to the clipboard.",
@@ -25,6 +30,10 @@
   "send": "Add to message",
   "replaceOriginal": "Replace the original",
   "textPlaceholder": "Type, then Enter",
+  "settings": {
+    "viewer": "Image viewer",
+    "directAnnotate": "Annotate images directly"
+  },
   "errors": {
     "noImage": "No image to annotate here.",
     "loadFailed": "Could not open this image: {{error}}",

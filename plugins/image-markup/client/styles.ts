@@ -68,7 +68,12 @@ const CSS = `
 `;
 
 export function ensureStyles(doc: Document): () => void {
-  if (doc.getElementById(STYLE_ID)) return () => {};
+  const existing = doc.getElementById(STYLE_ID);
+  if (existing) {
+    // An update reloads the plugin but not the app page: replace the old rules in place.
+    existing.textContent = CSS;
+    return () => existing.remove();
+  }
   const style = doc.createElement("style");
   style.id = STYLE_ID;
   style.textContent = CSS;

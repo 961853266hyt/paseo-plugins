@@ -5,6 +5,8 @@
     "pen": "画笔",
     "arrow": "箭头",
     "rect": "矩形",
+    "circle": "圆形",
+    "line": "直线",
     "text": "文字",
     "blur": "打码",
     "crop": "裁剪"
@@ -18,6 +20,9 @@
   "colors": "颜色",
   "undo": "撤销",
   "redo": "重做",
+  "zoomIn": "放大",
+  "zoomOut": "缩小",
+  "zoomReset": "适应窗口",
   "cancel": "取消",
   "copy": "复制",
   "copied": "已复制到剪贴板。",
@@ -25,6 +30,10 @@
   "send": "添加到消息",
   "replaceOriginal": "替换原图",
   "textPlaceholder": "输入文字，回车完成",
+  "settings": {
+    "viewer": "图片查看器",
+    "directAnnotate": "直接标注图片"
+  },
   "errors": {
     "noImage": "这里没有可标注的图片。",
     "loadFailed": "无法打开这张图片：{{error}}",

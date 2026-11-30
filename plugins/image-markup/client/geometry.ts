@@ -20,6 +20,8 @@ export type Shape =
   | { readonly kind: "pen"; readonly color: string; readonly width: number; readonly points: readonly Point[] }
   | { readonly kind: "arrow"; readonly color: string; readonly width: number; readonly from: Point; readonly to: Point }
   | { readonly kind: "rect"; readonly color: string; readonly width: number; readonly from: Point; readonly to: Point }
+  | { readonly kind: "circle"; readonly color: string; readonly width: number; readonly from: Point; readonly to: Point }
+  | { readonly kind: "line"; readonly color: string; readonly width: number; readonly from: Point; readonly to: Point }
   | { readonly kind: "text"; readonly color: string; readonly size: number; readonly at: Point; readonly text: string }
   | { readonly kind: "blur"; readonly from: Point; readonly to: Point };
 

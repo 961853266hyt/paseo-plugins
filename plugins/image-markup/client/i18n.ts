@@ -11,7 +11,7 @@ type Values = Readonly<Record<string, string>>;
  * Paseo 0.13 added plugin translations. Older apps supply none of these exports, so the plugin
  * shows its English text there instead.
  */
-const messages: PluginTranslations<Resource> | null =
+export const messages: PluginTranslations<Resource> | null =
   typeof sdk.defineTranslations === "function"
     ? sdk.defineTranslations({ resources: { en, "zh-CN": zhCN } })
     : null;
@@ -28,7 +28,7 @@ export function textNow(client: PluginClientContext, key: TextKey, values?: Valu
 }
 
 /** The English resource read directly, with `{{name}}` filled in as Paseo does. */
-function english(key: TextKey, values?: Values): string {
+export function english(key: TextKey, values?: Values): string {
   let node: unknown = en;
   for (const part of key.split(".")) node = (node as Record<string, unknown>)[part];
   if (typeof node !== "string") throw new Error(`Unknown text: ${key}`);

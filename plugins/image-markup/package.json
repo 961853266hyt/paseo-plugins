@@ -8,7 +8,9 @@
     "CHANGELOG.md",
     "assets/",
     "index.client.tsx",
+    "index.server.ts",
     "client/",
+    "shared/",
     "LICENSE"
   ],
   "scripts": {

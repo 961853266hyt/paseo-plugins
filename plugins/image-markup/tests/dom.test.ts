@@ -54,6 +54,13 @@ describe("findLightboxImageUrl", () => {
       "data:image/png;base64,AAA",
     );
   });
+
+  test("reads a background image set through a CSS class", () => {
+    document.head.innerHTML = `<style>.picture { background-image: url("blob:from-class"); }</style>`;
+    document.body.innerHTML = `<div data-testid="attachment-lightbox"><div data-testid="attachment-lightbox-image"><div class="picture"></div></div></div>`;
+    expect(findLightboxImageUrl(document.querySelector('[data-testid="attachment-lightbox"]')!)).toBe("blob:from-class");
+    document.head.innerHTML = "";
+  });
 });
 
 describe("findComposerNear", () => {
@@ -138,5 +145,21 @@ describe("watchLightboxes", () => {
 
     stop();
     expect(lightbox.querySelector('[data-testid="image-markup-annotate"]')).toBeNull();
+  });
+
+  test("with direct annotation on, opens the editor once the viewer shows its image", async () => {
+    twoPanes();
+    const onAnnotate = vi.fn();
+    const stop = watchLightboxes({ doc: document, label: () => "Annotate", buttonHtml: "", autoOpen: () => true, onAnnotate });
+    const lightbox = document.createElement("div");
+    lightbox.dataset.testid = "attachment-lightbox";
+    lightbox.innerHTML = `<div data-testid="attachment-lightbox-image"></div>`;
+    document.body.appendChild(lightbox);
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    // The viewer paints its image a moment after it mounts.
+    expect(onAnnotate).not.toHaveBeenCalled();
+    lightbox.querySelector('[data-testid="attachment-lightbox-image"]')!.innerHTML = `<img src="blob:later">`;
+    await vi.waitFor(() => expect(onAnnotate).toHaveBeenCalledOnce());
+    stop();
   });
 });

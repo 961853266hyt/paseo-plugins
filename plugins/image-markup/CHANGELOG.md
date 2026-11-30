@@ -2,6 +2,17 @@
 
 ## [Unreleased]
 
+### Added
+
+- Added Circle (O) and Line (L) tools ([#7](https://github.com/961853266hyt/paseo-plugins/pull/7), thanks [@benjaminfrombe](https://github.com/benjaminfrombe))
+- Added zoom to the editor: scroll wheel, trackpad pinch, Ctrl/Cmd+plus, minus and 0, and zoom buttons; the middle mouse button moves the zoomed image ([#7](https://github.com/961853266hyt/paseo-plugins/pull/7), thanks [@benjaminfrombe](https://github.com/benjaminfrombe))
+- Added an Annotate images directly setting that opens the editor as soon as you click a chat image ([#7](https://github.com/961853266hyt/paseo-plugins/pull/7), thanks [@benjaminfrombe](https://github.com/benjaminfrombe))
+
+### Fixed
+
+- Fixed the editor keeping the previous version's styles after a plugin update until the app was reloaded ([#7](https://github.com/961853266hyt/paseo-plugins/pull/7), thanks [@benjaminfrombe](https://github.com/benjaminfrombe))
+- Fixed images the viewer paints through a stylesheet not opening in the editor ([#7](https://github.com/961853266hyt/paseo-plugins/pull/7), thanks [@benjaminfrombe](https://github.com/benjaminfrombe))
+
 ## [0.2.0] - 2026-12-01
 
 ### Added

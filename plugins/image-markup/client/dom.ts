@@ -22,11 +22,18 @@ export function findLightboxImageUrl(lightbox: Element): string | null {
   }
   const nodes = [scope, ...Array.from(scope.querySelectorAll("*"))];
   for (const node of nodes) {
-    const background = (node as HTMLElement).style?.backgroundImage;
-    const url = background && /url\((['"]?)(.+?)\1\)/.exec(background)?.[2];
+    const url = backgroundImageUrl(node);
     if (url) return url;
   }
   return null;
+}
+
+/** The image an element paints as its background, set inline or through a CSS class. */
+export function backgroundImageUrl(element: Element): string | null {
+  const view = element.ownerDocument.defaultView;
+  if (!view || !(element instanceof view.HTMLElement)) return null;
+  const background = element.style.backgroundImage || view.getComputedStyle(element).backgroundImage;
+  return (background && /url\((['"]?)(.+?)\1\)/.exec(background)?.[2]) || null;
 }
 
 /**
@@ -134,6 +141,8 @@ export interface LightboxWatcherOptions {
   doc: Document;
   label: () => string;
   buttonHtml: string;
+  /** When true, a newly opened viewer goes straight to the editor instead of waiting for Annotate. */
+  autoOpen?: () => boolean;
   onAnnotate: (input: { lightbox: Element; origin: Element | null; composer: HTMLTextAreaElement | null }) => void;
 }
 
@@ -180,6 +189,20 @@ export function watchLightboxes(options: LightboxWatcherOptions): () => void {
       });
       lightbox.appendChild(button);
       followImage(lightbox, button);
+      // With direct annotation on, a viewer that just opened goes straight to the editor. The viewer
+      // mounts before it paints its image, so wait a moment for the image URL.
+      if (options.autoOpen?.()) {
+        const view = doc.defaultView!;
+        const attempt = (tries: number) => {
+          if (!lightbox.isConnected || tries <= 0) return;
+          if (findLightboxImageUrl(lightbox)) {
+            options.onAnnotate({ lightbox, origin, composer: findComposerNear(doc, origin, lastFocused) });
+            return;
+          }
+          view.setTimeout(() => attempt(tries - 1), 150);
+        };
+        attempt(12);
+      }
     }
   };
 

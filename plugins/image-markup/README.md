@@ -9,12 +9,14 @@ Paste or attach an image, click its thumbnail in the message box to open it, and
 
 The editor has:
 
-- **Pen** (P), **Arrow** (A), **Rectangle** (R) and **Text** (T) in six colors, picked from the color button, and three sizes. Text goes where you click; Enter finishes it, Shift+Enter starts a new line.
+- **Pen** (P), **Arrow** (A), **Rectangle** (R), **Circle** (O), **Line** (L) and **Text** (T) in six colors, picked from the color button, and three sizes. Text goes where you click; Enter finishes it, Shift+Enter starts a new line.
 - **Blur** (B) pixelates a region into coarse blocks, so passwords, tokens and names cannot be read back.
 - **Crop** (C) keeps the region you drag; a click with the tool clears the crop.
 - 1–6 pick a color and [ / ] change the size.
 - Undo and redo (Ctrl/Cmd+Z, Ctrl/Cmd+Shift+Z), Copy to the clipboard (Ctrl/Cmd+C), and Download as PNG (Ctrl/Cmd+S).
+- Zoom with the scroll wheel, a trackpad pinch, Ctrl/Cmd+plus and minus or the zoom buttons; Ctrl/Cmd+0 fits the image again. Drag with the middle mouse button to move around.
 - The toolbar sits below the image.
+- **Annotate images directly** (Settings > Plugins > Image markup) opens the editor as soon as you click a chat image, skipping the viewer.
 
 **Add to message** (Ctrl/Cmd+Enter) puts the marked-up PNG, at the image's full resolution, into the message box of the chat it came from. When you opened an image from the message box, **Replace the original** (on by default) also removes the unmarked one. Images from sent messages and replies are added as a new attachment. Escape closes the editor without changes.
 
@@ -36,7 +38,7 @@ Or straight from the repository:
 paseo plugin install git:961853266hyt/paseo-plugins:plugins/image-markup
 ```
 
-Update it later with `paseo plugin update image-markup`. Plugins are trusted code: this one has only a client part, which runs inside the Paseo app.
+Update it later with `paseo plugin update image-markup`. Plugins are trusted code: this one runs inside the Paseo app, plus a small server part on the host that stores its setting.
 
 ## Requirements
 
@@ -44,7 +46,7 @@ Requires Paseo 0.12 or later, in the web app or the desktop app. On Paseo 0.13 o
 
 ## What it reads and sends
 
-Everything runs in the app on your device. The plugin reads the image the viewer shows and hands the result to the message box as if you had pasted it, so the app stores and sends it like any pasted screenshot. It has no server part and sends nothing anywhere itself.
+Everything runs in the app on your device. The plugin reads the image the viewer shows and hands the result to the message box as if you had pasted it, so the app stores and sends it like any pasted screenshot. Its small server part only stores the plugin's setting on the host; the plugin sends nothing anywhere itself.
 
 ## Limits
 

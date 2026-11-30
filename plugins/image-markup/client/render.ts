@@ -91,6 +91,24 @@ export function drawShape(
       ctx.strokeRect(rect.x, rect.y, rect.width, rect.height);
       break;
     }
+    case "circle": {
+      const rect = rectFromPoints(shape.from, shape.to);
+      ctx.strokeStyle = shape.color;
+      ctx.lineWidth = shape.width;
+      ctx.beginPath();
+      ctx.ellipse(rect.x + rect.width / 2, rect.y + rect.height / 2, rect.width / 2, rect.height / 2, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      break;
+    }
+    case "line": {
+      ctx.strokeStyle = shape.color;
+      ctx.lineWidth = shape.width;
+      ctx.beginPath();
+      ctx.moveTo(shape.from.x, shape.from.y);
+      ctx.lineTo(shape.to.x, shape.to.y);
+      ctx.stroke();
+      break;
+    }
     case "text": {
       ctx.fillStyle = shape.color;
       ctx.font = textFont(shape.size);

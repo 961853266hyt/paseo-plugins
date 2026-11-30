@@ -10,6 +10,7 @@ import {
 } from "./dom";
 import { openEditor, type EditorHandle, type Translate } from "./editor";
 import { icon } from "./icons";
+import { getDirectAnnotate } from "./settingsState";
 import { ensureStyles, showToast } from "./styles";
 
 interface Source {
@@ -72,6 +73,7 @@ export function installImageMarkup(doc: Document, t: Translate): () => void {
     doc,
     label: () => t("annotate"),
     buttonHtml: icon("annotate", 15),
+    autoOpen: getDirectAnnotate,
     onAnnotate: ({ lightbox, origin, composer }) => {
       const url = findLightboxImageUrl(lightbox);
       if (!url) {
