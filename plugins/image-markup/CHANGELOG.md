@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-01
+
 ### Added
 
 - Added editor shortcuts: 1–6 pick a color, [ and ] change the size, Ctrl/Cmd+C copies and Ctrl/Cmd+S downloads; button tooltips show them
@@ -21,3 +23,6 @@ First release.
 - **Add to message** puts the marked-up PNG into that chat's message box and, for an image from
   the message box, can replace the original. Copy and Download are there too.
 - Web and desktop app, Paseo 0.12 or later, in English or Simplified Chinese on Paseo 0.13.
+
+[Unreleased]: https://github.com/961853266hyt/paseo-plugins/compare/image-markup-v0.2.0...HEAD
+[0.2.0]: https://github.com/961853266hyt/paseo-plugins/compare/image-markup-v0.1.0...image-markup-v0.2.0
