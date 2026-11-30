@@ -2,7 +2,7 @@ import { type PluginHostProps, useRpc } from "@getpaseo/plugin/client";
 import { copyText, Icon, useRevealedText, useToast } from "@getpaseo/plugin/client/react-native";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { type ReactNode, useEffect, useMemo, useState } from "react";
-import { AccessibilityInfo, ActivityIndicator, Pressable, Text, View } from "react-native";
+import { AccessibilityInfo, ActivityIndicator, Platform, Pressable, Text, View } from "react-native";
 import {
   clearSideQuestions,
   type Exchange,
@@ -24,6 +24,8 @@ const IDLE_POLL_MS = 4_000;
 const LISTED_OTHERS = 5;
 /** How long Copy shows its check mark. */
 const COPIED_MS = 1500;
+/** About the height of the 13px muted text beside it; iOS only takes "small" or "large". */
+const SPINNER_SIZE = Platform.OS === "ios" ? "small" : 14;
 
 export function threadQueryKey(agentId: string) {
   return ["side-questions", "thread", agentId] as const;
@@ -82,7 +84,7 @@ export function ThreadView({ agentId, theme, onDismiss }: ThreadViewProps) {
         </Text>
       );
     }
-    return <ActivityIndicator color={theme.colors.foregroundMuted} />;
+    return <ActivityIndicator size={SPINNER_SIZE} color={theme.colors.foregroundMuted} />;
   }
   const focus = thread.focus;
   if (!focus) {
@@ -240,7 +242,7 @@ function ExchangeView({ agentId, exchange, theme, styles, onDismiss, footer }: E
       {answer ? <MarkdownView text={answer} theme={theme} /> : null}
       {answering && !answer ? (
         <View style={styles.status}>
-          <ActivityIndicator size="small" color={theme.colors.foregroundMuted} />
+          <ActivityIndicator size={SPINNER_SIZE} color={theme.colors.foregroundMuted} />
           <Text style={styles.muted}>{t("thread.answering", { seconds })}</Text>
         </View>
       ) : null}

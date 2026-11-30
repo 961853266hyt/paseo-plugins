@@ -6,6 +6,10 @@
 
 - Added how long a side question has been waiting for its answer, and how long it took once answered.
 
+### Changed
+
+- Changed the loading spinners in the Side questions panel to the size of the text beside them
+
 ## 0.2.0
 
 - On Paseo 0.13 and later the plugin follows the app's language, in English or Simplified
