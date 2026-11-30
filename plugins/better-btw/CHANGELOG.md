@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-11-30
+
 ### Added
 
 - Added how long a side question has been waiting for its answer, and how long it took once answered ([#5](https://github.com/961853266hyt/paseo-plugins/pull/5), thanks [@Manuelsierra95](https://github.com/Manuelsierra95))
@@ -40,3 +42,6 @@ First release.
 - Copy, Stop and Clear earlier; Markdown answers; at most three side questions run at once.
 - A Model setting: the agent's own model by default, Latest Sonnet for non-Claude agents, or any
   Claude model for every agent.
+
+[Unreleased]: https://github.com/961853266hyt/paseo-plugins/compare/better-btw-v0.3.0...HEAD
+[0.3.0]: https://github.com/961853266hyt/paseo-plugins/compare/better-btw-v0.2.0...better-btw-v0.3.0
