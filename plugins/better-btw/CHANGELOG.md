@@ -1,5 +1,11 @@
 # Changelog
 
+## [Unreleased]
+
+### Added
+
+- Added how long a side question has been waiting for its answer, and how long it took once answered.
+
 ## 0.2.0
 
 - On Paseo 0.13 and later the plugin follows the app's language, in English or Simplified
