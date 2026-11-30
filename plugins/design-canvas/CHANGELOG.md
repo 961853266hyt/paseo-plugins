@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-11-30
+
 ### Added
 
 - Added a Properties panel with a tree of each artboard's named elements and the selected element's position, size, text and styles
@@ -107,5 +109,6 @@ First release.
 - Agents get `design_create`, `design_list`, `design_read` and `design_resolve_comments`.
 - Web and desktop app, Paseo 0.14 or later, in English or Simplified Chinese.
 
-[Unreleased]: https://github.com/961853266hyt/paseo-plugins/compare/design-canvas-v0.4.2...HEAD
+[Unreleased]: https://github.com/961853266hyt/paseo-plugins/compare/design-canvas-v0.5.0...HEAD
+[0.5.0]: https://github.com/961853266hyt/paseo-plugins/compare/design-canvas-v0.4.2...design-canvas-v0.5.0
 [0.4.2]: https://github.com/961853266hyt/paseo-plugins/compare/design-canvas-v0.4.1...design-canvas-v0.4.2
