@@ -10,7 +10,7 @@
 
 ### Changed
 
-- Changed the tool buttons to one button showing the current tool, which opens the others
+- Changed the tool and brush size buttons to one button each showing the current choice, which opens the others
 
 ### Fixed
 

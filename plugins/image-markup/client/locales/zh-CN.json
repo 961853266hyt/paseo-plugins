@@ -18,6 +18,7 @@
     "3": "粗"
   },
   "toolMenu": "工具",
+  "sizeMenu": "笔刷粗细",
   "colors": "颜色",
   "undo": "撤销",
   "redo": "重做",

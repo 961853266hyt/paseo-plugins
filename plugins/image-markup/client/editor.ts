@@ -159,18 +159,22 @@ export function openEditor(options: EditorOptions): EditorHandle {
     colorMenu.panel.append(node);
   });
 
-  const sizeGroup = el("div", "pim-group");
+  const DOT_SIZES = [5, 9, 14];
+  const sizeMenu = menu(t("sizeMenu"), "image-markup-size");
+  const currentDot = el("span", "pim-dot");
+  sizeMenu.toggle.append(currentDot);
   const sizeButtons = new Map<number, HTMLButtonElement>();
   for (const value of [1, 2, 3] as const) {
     const node = button(t(`sizes.${value}`), null, () => {
       step = value;
       sync();
+      openMenu(null);
     }, undefined, "[ ]");
     const dot = el("span", "pim-dot");
-    dot.style.width = dot.style.height = `${[5, 9, 14][value - 1]}px`;
+    dot.style.width = dot.style.height = `${DOT_SIZES[value - 1]}px`;
     node.append(dot);
     sizeButtons.set(value, node);
-    sizeGroup.append(node);
+    sizeMenu.panel.append(node);
   }
 
   const undoButton = button(t("undo"), "undo", () => undo(), undefined, `${MOD}Z`);
@@ -196,7 +200,7 @@ export function openEditor(options: EditorOptions): EditorHandle {
   sendButton.classList.add("pim-primary");
   sendButton.dataset.testid = "image-markup-send";
 
-  toolbar.append(toolMenu.group, colorMenu.group, el("div", "pim-sep"), sizeGroup);
+  toolbar.append(toolMenu.group, colorMenu.group, sizeMenu.group);
   toolbar.append(el("div", "pim-sep"), undoButton, redoButton, el("div", "pim-sep"), zoomOutButton, zoomInButton, zoomResetButton);
   toolbar.append(el("div", "pim-spacer"));
   if (options.send && options.canReplace) toolbar.append(replaceLabel);
@@ -275,6 +279,8 @@ export function openEditor(options: EditorOptions): EditorHandle {
     for (const [value, node] of colorButtons) node.setAttribute("aria-pressed", String(value === color));
     currentSwatch.style.background = color;
     for (const [value, node] of sizeButtons) node.setAttribute("aria-pressed", String(value === step));
+    currentDot.style.width = currentDot.style.height = `${DOT_SIZES[step - 1]}px`;
+    sizeMenu.toggle.title = `${t(`sizes.${step}`)} ([ ])`;
     canvas.dataset.tool = tool;
     undoButton.disabled = !history.canUndo || busy;
     redoButton.disabled = !history.canRedo || busy;
