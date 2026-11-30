@@ -15,6 +15,7 @@
     "2": "Medium",
     "3": "Thick"
   },
+  "colors": "Colors",
   "undo": "Undo",
   "redo": "Redo",
   "cancel": "Cancel",

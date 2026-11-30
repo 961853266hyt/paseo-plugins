@@ -1,10 +1,10 @@
 Image markup lets you mark up a screenshot before you send it to an agent, without leaving Paseo: draw on it, point at things, hide secrets, crop it, and the result lands in your message box.
 
-Paste or attach an image, click its thumbnail in the message box to open it, and press **Annotate** in the bottom-left corner of the viewer. The same button appears on images in sent messages and in the agent's replies.
+Paste or attach an image, click its thumbnail in the message box to open it, and press **Annotate** just below the image. The same button appears on images in sent messages and in the agent's replies.
 
 The editor has:
 
-- **Pen** (P), **Arrow** (A), **Rectangle** (R) and **Text** (T) in six colors and three sizes. Text goes where you click; Enter finishes it, Shift+Enter starts a new line.
+- **Pen** (P), **Arrow** (A), **Rectangle** (R) and **Text** (T) in six colors, picked from the color button, and three sizes. Text goes where you click; Enter finishes it, Shift+Enter starts a new line.
 - **Blur** (B) pixelates a region into coarse blocks, so passwords, tokens and names cannot be read back.
 - **Crop** (C) keeps the region you drag; a click with the tool clears the crop.
 - 1–6 pick a color and [ / ] change the size.

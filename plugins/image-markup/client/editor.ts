@@ -113,16 +113,27 @@ export function openEditor(options: EditorOptions): EditorHandle {
     toolGroup.append(node);
   }
 
-  const colorGroup = el("div", "pim-group");
+  // Only the current color shows; the others open above it.
+  const colorGroup = el("div", "pim-group pim-colors");
+  const currentSwatch = el("span", "pim-swatch");
+  const colorToggle = button(t("colors"), null, () => setPalette(palette.hidden), undefined, "1–6");
+  colorToggle.dataset.testid = "image-markup-color";
+  colorToggle.append(currentSwatch);
+  const palette = el("div", "pim-palette");
+  palette.hidden = true;
   const colorButtons = new Map<string, HTMLButtonElement>();
   COLORS.forEach((value, index) => {
-    const node = button(t("color", { color: value }), null, () => setColor(value), undefined, String(index + 1));
+    const node = button(t("color", { color: value }), null, () => {
+      setColor(value);
+      setPalette(false);
+    }, undefined, String(index + 1));
     const swatch = el("span", "pim-swatch");
     swatch.style.background = value;
     node.append(swatch);
     colorButtons.set(value, node);
-    colorGroup.append(node);
+    palette.append(node);
   });
+  colorGroup.append(colorToggle, palette);
 
   const sizeGroup = el("div", "pim-group");
   const sizeButtons = new Map<number, HTMLButtonElement>();
@@ -181,6 +192,9 @@ export function openEditor(options: EditorOptions): EditorHandle {
 
   // The toolbar sits below the image: at the top it ran under the macOS window buttons.
   root.append(stage, status, toolbar);
+  root.addEventListener("pointerdown", (event) => {
+    if (!palette.hidden && !colorGroup.contains(event.target as Node)) setPalette(false);
+  });
   doc.body.append(root);
 
   // ── Drawing ─────────────────────────────────────────────────────────────────────────────────
@@ -217,6 +231,7 @@ export function openEditor(options: EditorOptions): EditorHandle {
   function sync(): void {
     for (const [value, node] of toolButtons) node.setAttribute("aria-pressed", String(value === tool));
     for (const [value, node] of colorButtons) node.setAttribute("aria-pressed", String(value === color));
+    currentSwatch.style.background = color;
     for (const [value, node] of sizeButtons) node.setAttribute("aria-pressed", String(value === step));
     canvas.dataset.tool = tool;
     undoButton.disabled = !history.canUndo || busy;
@@ -233,6 +248,11 @@ export function openEditor(options: EditorOptions): EditorHandle {
     commitText();
     tool = next;
     sync();
+  }
+
+  function setPalette(open: boolean): void {
+    palette.hidden = !open;
+    colorToggle.setAttribute("aria-expanded", String(open));
   }
 
   function setColor(next: string): void {
@@ -439,7 +459,10 @@ export function openEditor(options: EditorOptions): EditorHandle {
     if (textEdit && event.target === textEdit.input) return;
     const mod = event.metaKey || event.ctrlKey;
     let handled = true;
-    if (event.key === "Escape") close();
+    if (event.key === "Escape") {
+      if (!palette.hidden) setPalette(false);
+      else close();
+    }
     else if (mod && event.key === "Enter") void send();
     else if (mod && event.key.toLowerCase() === "z") (event.shiftKey ? redo : undo)();
     else if (mod && event.key.toLowerCase() === "y") redo();

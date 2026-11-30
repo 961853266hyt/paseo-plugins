@@ -29,6 +29,51 @@ export function findLightboxImageUrl(lightbox: Element): string | null {
   return null;
 }
 
+/**
+ * Where a lightbox's image shows on screen. The image element can be larger than the picture,
+ * which is fitted inside it (`contain`), so work the picture's box out from its natural size.
+ */
+export function lightboxImageRect(lightbox: Element): { left: number; top: number; width: number; height: number } | null {
+  const element = lightbox.querySelector(SELECTORS.lightboxImage);
+  if (!element) return null;
+  const box = element.getBoundingClientRect();
+  if (box.width <= 0 || box.height <= 0) return null;
+  const img = element.querySelector("img");
+  if (!img || !img.naturalWidth || !img.naturalHeight) return { left: box.left, top: box.top, width: box.width, height: box.height };
+  const scale = Math.min(box.width / img.naturalWidth, box.height / img.naturalHeight);
+  const width = img.naturalWidth * scale;
+  const height = img.naturalHeight * scale;
+  return { left: box.left + (box.width - width) / 2, top: box.top + (box.height - height) / 2, width, height };
+}
+
+/** Keeps the Annotate button just below the image, or inside its bottom edge when there is no room. */
+function followImage(lightbox: Element, button: HTMLElement): void {
+  const view = button.ownerDocument.defaultView!;
+  let last = "";
+  const place = () => {
+    if (!button.isConnected) return;
+    const image = lightboxImageRect(lightbox);
+    if (image) {
+      const frame = lightbox.getBoundingClientRect();
+      const gap = 10;
+      const height = button.offsetHeight;
+      let top = image.top + image.height + gap - frame.top;
+      if (top + height > frame.height - gap) top = image.top + image.height - height - gap - frame.top;
+      const left = image.left + image.width / 2 - frame.left;
+      const key = `${Math.round(top)},${Math.round(left)}`;
+      if (key !== last) {
+        last = key;
+        button.style.top = `${Math.round(top)}px`;
+        button.style.bottom = "auto";
+        button.style.left = `${Math.round(left)}px`;
+      }
+    }
+    // The viewer zooms and pans the image, so follow it while it is open.
+    view.requestAnimationFrame(place);
+  };
+  place();
+}
+
 function isVisible(element: Element): boolean {
   // Hidden tabs keep their composer mounted under `display: none`, which leaves no client rects.
   return element.isConnected && element.getClientRects().length > 0;
@@ -134,6 +179,7 @@ export function watchLightboxes(options: LightboxWatcherOptions): () => void {
         options.onAnnotate({ lightbox, origin, composer: findComposerNear(doc, origin, lastFocused) });
       });
       lightbox.appendChild(button);
+      followImage(lightbox, button);
     }
   };
 

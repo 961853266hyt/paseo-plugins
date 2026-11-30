@@ -8,6 +8,7 @@
 
 ### Changed
 
+- Changed the color buttons to one button showing the current color, which opens the other five
 - Moved the editor toolbar and the Annotate button below the image, clear of the macOS window buttons ([#6](https://github.com/961853266hyt/paseo-plugins/issues/6), thanks [@benjaminfrombe](https://github.com/benjaminfrombe))
 
 ## 0.1.0
