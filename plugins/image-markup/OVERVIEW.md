@@ -4,7 +4,7 @@ Paste or attach an image, click its thumbnail in the message box to open it, and
 
 The editor has:
 
-- **Pen** (P), **Arrow** (A), **Rectangle** (R), **Circle** (O), **Line** (L) and **Text** (T) in six colors, picked from the color button, and three sizes. Text goes where you click; Enter finishes it, Shift+Enter starts a new line.
+- **Pen** (P), **Arrow** (A), **Rectangle** (R), **Circle** (O), **Line** (L) and **Text** (T), picked from the tool button, in six colors, picked from the color button, and three sizes. Text goes where you click; Enter finishes it, Shift+Enter starts a new line.
 - **Blur** (B) pixelates a region into coarse blocks, so passwords, tokens and names cannot be read back.
 - **Crop** (C) keeps the region you drag; a click with the tool clears the crop.
 - 1–6 pick a color and [ / ] change the size.

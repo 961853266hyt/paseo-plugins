@@ -17,6 +17,7 @@
     "2": "Medium",
     "3": "Thick"
   },
+  "toolMenu": "Tools",
   "colors": "Colors",
   "undo": "Undo",
   "redo": "Redo",

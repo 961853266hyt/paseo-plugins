@@ -36,9 +36,9 @@ const CSS = `
 .pim-btn.pim-primary:hover:not(:disabled) { background: #e4e4e7; }
 .pim-swatch { width: 20px; height: 20px; border-radius: 999px; border: 2px solid rgba(255,255,255,0.35); }
 .pim-btn[aria-pressed="true"] .pim-swatch { border-color: #fafafa; }
-.pim-colors { position: relative; }
+.pim-menu { position: relative; }
 .pim-palette {
-  position: absolute; bottom: calc(100% + 8px); left: 50%; transform: translateX(-50%); z-index: 2;
+  position: absolute; bottom: calc(100% + 8px); left: -4px; z-index: 2;
   display: flex; gap: 2px; padding: 4px; border-radius: 10px;
   background: #18181b; border: 1px solid rgba(255,255,255,0.12); box-shadow: 0 6px 24px rgba(0,0,0,0.5);
 }

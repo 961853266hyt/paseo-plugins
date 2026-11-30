@@ -110,36 +110,54 @@ export function openEditor(options: EditorOptions): EditorHandle {
   root.dataset.testid = "image-markup-editor";
 
   const toolbar = el("div", "pim-toolbar");
-  const toolGroup = el("div", "pim-group");
+
+  // Tools and colors show only the current one; the button opens the rest above it.
+  interface Menu {
+    group: HTMLElement;
+    toggle: HTMLButtonElement;
+    panel: HTMLElement;
+  }
+  const menus: Menu[] = [];
+  const menu = (label: string, testid: string): Menu => {
+    const group = el("div", "pim-group pim-menu");
+    const panel = el("div", "pim-palette");
+    panel.hidden = true;
+    const entry: Menu = { group, panel, toggle: button(label, null, () => openMenu(panel.hidden ? entry : null)) };
+    entry.toggle.dataset.testid = testid;
+    entry.toggle.setAttribute("aria-expanded", "false");
+    group.append(entry.toggle, panel);
+    menus.push(entry);
+    return entry;
+  };
+
+  const toolMenu = menu(t("toolMenu"), "image-markup-tool");
   const toolButtons = new Map<Tool, HTMLButtonElement>();
   for (const entry of TOOLS) {
-    const node = button(`${t(`tools.${entry.tool}`)} (${entry.key.toUpperCase()})`, entry.icon, () => setTool(entry.tool));
+    const node = button(`${t(`tools.${entry.tool}`)} (${entry.key.toUpperCase()})`, entry.icon, () => {
+      setTool(entry.tool);
+      openMenu(null);
+    });
     node.dataset.tool = entry.tool;
     toolButtons.set(entry.tool, node);
-    toolGroup.append(node);
+    toolMenu.panel.append(node);
   }
 
-  // Only the current color shows; the others open above it.
-  const colorGroup = el("div", "pim-group pim-colors");
+  const colorMenu = menu(t("colors"), "image-markup-color");
   const currentSwatch = el("span", "pim-swatch");
-  const colorToggle = button(t("colors"), null, () => setPalette(palette.hidden), undefined, "1–6");
-  colorToggle.dataset.testid = "image-markup-color";
-  colorToggle.append(currentSwatch);
-  const palette = el("div", "pim-palette");
-  palette.hidden = true;
+  colorMenu.toggle.append(currentSwatch);
+  colorMenu.toggle.title = `${t("colors")} (1–6)`;
   const colorButtons = new Map<string, HTMLButtonElement>();
   COLORS.forEach((value, index) => {
     const node = button(t("color", { color: value }), null, () => {
       setColor(value);
-      setPalette(false);
+      openMenu(null);
     }, undefined, String(index + 1));
     const swatch = el("span", "pim-swatch");
     swatch.style.background = value;
     node.append(swatch);
     colorButtons.set(value, node);
-    palette.append(node);
+    colorMenu.panel.append(node);
   });
-  colorGroup.append(colorToggle, palette);
 
   const sizeGroup = el("div", "pim-group");
   const sizeButtons = new Map<number, HTMLButtonElement>();
@@ -178,7 +196,7 @@ export function openEditor(options: EditorOptions): EditorHandle {
   sendButton.classList.add("pim-primary");
   sendButton.dataset.testid = "image-markup-send";
 
-  toolbar.append(toolGroup, el("div", "pim-sep"), colorGroup, el("div", "pim-sep"), sizeGroup);
+  toolbar.append(toolMenu.group, colorMenu.group, el("div", "pim-sep"), sizeGroup);
   toolbar.append(el("div", "pim-sep"), undoButton, redoButton, el("div", "pim-sep"), zoomOutButton, zoomInButton, zoomResetButton);
   toolbar.append(el("div", "pim-spacer"));
   if (options.send && options.canReplace) toolbar.append(replaceLabel);
@@ -203,7 +221,7 @@ export function openEditor(options: EditorOptions): EditorHandle {
   // The toolbar sits below the image: at the top it ran under the macOS window buttons.
   root.append(stage, status, toolbar);
   root.addEventListener("pointerdown", (event) => {
-    if (!palette.hidden && !colorGroup.contains(event.target as Node)) setPalette(false);
+    if (!menus.some((entry) => entry.group.contains(event.target as Node))) openMenu(null);
   });
   doc.body.append(root);
 
@@ -252,6 +270,8 @@ export function openEditor(options: EditorOptions): EditorHandle {
 
   function sync(): void {
     for (const [value, node] of toolButtons) node.setAttribute("aria-pressed", String(value === tool));
+    toolMenu.toggle.innerHTML = icon(TOOLS.find((entry) => entry.tool === tool)!.icon);
+    toolMenu.toggle.title = `${t(`tools.${tool}`)} (${TOOLS.map((entry) => entry.key.toUpperCase()).join(" ")})`;
     for (const [value, node] of colorButtons) node.setAttribute("aria-pressed", String(value === color));
     currentSwatch.style.background = color;
     for (const [value, node] of sizeButtons) node.setAttribute("aria-pressed", String(value === step));
@@ -272,9 +292,12 @@ export function openEditor(options: EditorOptions): EditorHandle {
     sync();
   }
 
-  function setPalette(open: boolean): void {
-    palette.hidden = !open;
-    colorToggle.setAttribute("aria-expanded", String(open));
+  /** Opens one menu and closes the others; null closes them all. */
+  function openMenu(open: Menu | null): void {
+    for (const entry of menus) {
+      entry.panel.hidden = entry !== open;
+      entry.toggle.setAttribute("aria-expanded", String(entry === open));
+    }
   }
 
   function setColor(next: string): void {
@@ -505,7 +528,7 @@ export function openEditor(options: EditorOptions): EditorHandle {
     const mod = event.metaKey || event.ctrlKey;
     let handled = true;
     if (event.key === "Escape") {
-      if (!palette.hidden) setPalette(false);
+      if (menus.some((entry) => !entry.panel.hidden)) openMenu(null);
       else close();
     }
     else if (mod && event.key === "Enter") void send();
