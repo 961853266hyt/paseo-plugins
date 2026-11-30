@@ -4,7 +4,7 @@
 
 ### Added
 
-- Added how long a side question has been waiting for its answer, and how long it took once answered.
+- Added how long a side question has been waiting for its answer, and how long it took once answered ([#5](https://github.com/961853266hyt/paseo-plugins/pull/5), thanks [@Manuelsierra95](https://github.com/Manuelsierra95))
 
 ### Changed
 
