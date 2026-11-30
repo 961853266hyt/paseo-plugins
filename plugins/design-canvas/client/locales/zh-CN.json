@@ -97,5 +97,20 @@
   "briefPlaceholder": "想设计什么？",
   "searchProjects": "搜索项目",
   "add": "添加",
-  "dropZipOnly": "请拖入从设计画布导出的 .zip。"
+  "dropZipOnly": "请拖入从设计画布导出的 .zip。",
+  "properties": "属性",
+  "noLayers": "没有命名的元素",
+  "propPosition": "位置",
+  "propSize": "尺寸",
+  "propText": "文本",
+  "propFont": "字体",
+  "propLineHeight": "行高",
+  "propColor": "颜色",
+  "propBackground": "背景",
+  "propPadding": "内边距",
+  "propMargin": "外边距",
+  "propRadius": "圆角",
+  "propOpacity": "不透明度",
+  "propDisplay": "显示",
+  "panel": "面板"
 }

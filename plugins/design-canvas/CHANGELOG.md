@@ -2,6 +2,15 @@
 
 ## [Unreleased]
 
+### Added
+
+- Added a Properties panel with a tree of each artboard's named elements and the selected element's position, size, text and styles
+
+### Changed
+
+- Moved the Properties, Tweaks and Comments buttons from the toolbar into tabs along the top of the side panel
+- Changed the toolbar to a single button that opens and closes the side panel
+
 ## [0.4.2] - 2026-11-27
 
 ### Added

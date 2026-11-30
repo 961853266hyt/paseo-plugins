@@ -6,9 +6,11 @@ import {
   type FromRuntime,
   fromRuntimeSchema,
   type Picked,
+  type LayerNode,
   type Pin,
   PROTOCOL_MARK,
   type RuntimeCommand,
+  type Selection,
 } from "../shared/runtime-protocol";
 import {
   checkValue,
@@ -119,11 +121,13 @@ interface Board {
   editing: boolean;
   /** How many of this page's elements each listed tweak drives, once the page has said. */
   tweakCounts: Record<string, number> | null;
+  /** The page's named elements, once it has said while the Properties panel was open. */
+  layers: LayerNode[] | null;
   /** On the label: how many elements of this page the hovered tweak drives. */
   badge: HTMLSpanElement | null;
 }
 
-type SideTab = "comments" | "tweaks";
+type SideTab = "comments" | "tweaks" | "properties";
 
 type UndoEntry =
   | { kind: "element"; boardId: string; dcId: string; before: MoveStyle; after: MoveStyle }
@@ -209,13 +213,20 @@ export function mountCanvas(options: CanvasOptions): CanvasHandle {
   const fitButton = button(t("fit"), "fit", () => fit(), "dc-btn dc-icon");
   const guidesButton = button(t("guides"), "grid", () => setGuides(!guides), "dc-btn dc-icon");
   const status = el("span", "dc-status");
-  const sideButton = button(t("comments"), "comment", () => toggleSide("comments"), "dc-btn");
-  sideButton.dataset.side = "comments";
+  // One toolbar button opens and closes the side panel; the tabs along its top pick what it shows.
+  const panelButton = button(t("panel"), "sliders", () => togglePanel(), "dc-btn dc-icon");
+  panelButton.dataset.testid = "design-canvas-panel";
+  const sideTabButton = (tab: SideTab) => {
+    const node = button(t(tab), null, () => chooseSide(tab), "dc-tab");
+    node.dataset.side = tab;
+    return node;
+  };
+  const propertiesButton = sideTabButton("properties");
+  const tweaksButton = sideTabButton("tweaks");
+  const sideButton = sideTabButton("comments");
   const commentBadge = el("span", "dc-badge");
   commentBadge.hidden = true;
   sideButton.append(commentBadge);
-  const tweaksButton = button(t("tweaks"), "sliders", () => toggleSide("tweaks"), "dc-btn");
-  tweaksButton.dataset.side = "tweaks";
   toolbar.append(
     picker,
     el("span", "dc-sep"),
@@ -228,8 +239,7 @@ export function mountCanvas(options: CanvasOptions): CanvasHandle {
     guidesButton,
     el("span", "dc-spacer"),
     status,
-    tweaksButton,
-    sideButton,
+    panelButton,
   );
 
   const body = el("div", "dc-body");
@@ -238,14 +248,12 @@ export function mountCanvas(options: CanvasOptions): CanvasHandle {
   viewport.append(world);
   const side = el("div", "dc-side");
   const sideHead = el("div", "dc-side-head");
-  // The toolbar's two toggles pick the panel; its head names it and closes it.
-  const sideTitle = el("span", "dc-side-title");
   const resolvedToggle = el("label", "dc-check");
   const resolvedBox = el("input");
   resolvedBox.type = "checkbox";
   resolvedToggle.append(resolvedBox, doc.createTextNode(t("showResolved")));
   const sideClose = button(t("close"), "close", () => closeSide(), "dc-btn dc-icon");
-  sideHead.append(sideTitle, resolvedToggle, sideClose);
+  sideHead.append(propertiesButton, tweaksButton, sideButton, el("span", "dc-spacer"), sideClose);
   const commentsPane = el("div", "dc-pane");
   const sideList = el("div", "dc-side-list");
   const sideFoot = el("div", "dc-side-foot");
@@ -255,7 +263,9 @@ export function mountCanvas(options: CanvasOptions): CanvasHandle {
   sendButton.append(sendLabel);
   const sendHint = el("span", "dc-hint");
   sideFoot.append(sendButton, sendHint);
-  commentsPane.append(sideList, sideFoot);
+  const commentsBar = el("div", "dc-pane-bar");
+  commentsBar.append(resolvedToggle);
+  commentsPane.append(commentsBar, sideList, sideFoot);
   const tweaksPane = el("div", "dc-pane");
   tweaksPane.dataset.testid = "design-canvas-tweaks";
   const tweakList = el("div", "dc-side-list dc-tweaks");
@@ -268,7 +278,13 @@ export function mountCanvas(options: CanvasOptions): CanvasHandle {
   const tweakHint = el("span", "dc-hint");
   tweakFoot.append(tweakActions, suggestButton, tweakHint);
   tweaksPane.append(tweakList, tweakFoot);
-  side.append(sideHead, commentsPane, tweaksPane);
+  const propertiesPane = el("div", "dc-pane");
+  propertiesPane.dataset.testid = "design-canvas-properties";
+  const tree = el("div", "dc-side-list dc-tree");
+  const props = el("div", "dc-props");
+  props.hidden = true;
+  propertiesPane.append(tree, props);
+  side.append(sideHead, commentsPane, tweaksPane, propertiesPane);
   body.append(viewport, side);
   root.append(toolbar, body);
   host.append(root);
@@ -293,6 +309,10 @@ export function mountCanvas(options: CanvasOptions): CanvasHandle {
   let sideTab: SideTab = "comments";
   /** The panel the Comment tool replaced, to put back when leaving it; undefined once the user picks one. */
   let sideBeforeComment: SideTab | null | undefined;
+  /** What the Move tool has selected, as the Properties panel shows it. */
+  let selection: { boardId: string; node: Selection } | null = null;
+  /** Tree rows the user folded: an artboard id, or artboard id and element id. */
+  const folded = new Set<string>();
   /** The tweak values on screen; ahead of the server's while a save is pending. */
   let tweakValues: TweakValues = {};
   let tweakSave: ReturnType<typeof setTimeout> | null = null;
@@ -507,6 +527,7 @@ export function mountCanvas(options: CanvasOptions): CanvasHandle {
       writing: Promise.resolve(),
       editing: false,
       tweakCounts: null,
+      layers: null,
       badge: null,
     };
     label.addEventListener("pointerdown", (event) => startBoardDrag(board, event));
@@ -540,6 +561,8 @@ export function mountCanvas(options: CanvasOptions): CanvasHandle {
       if (resized || reload) queueLayout();
     }
     queueLayout();
+    if (selection && !boards.has(selection.boardId)) selection = null;
+    renderTree();
   }
 
   function focusBoard(boardId: string): void {
@@ -853,11 +876,14 @@ export function mountCanvas(options: CanvasOptions): CanvasHandle {
     if (tab) sideTab = tab;
     commentsPane.hidden = sideTab !== "comments";
     tweaksPane.hidden = sideTab !== "tweaks";
-    sideTitle.textContent = t(sideTab);
-    resolvedToggle.hidden = sideTab !== "comments";
-    sideButton.classList.toggle("dc-on", tab === "comments");
-    tweaksButton.classList.toggle("dc-on", tab === "tweaks");
+    propertiesPane.hidden = sideTab !== "properties";
+    panelButton.classList.toggle("dc-on", tab !== null);
+    sideButton.classList.toggle("dc-on", sideTab === "comments");
+    tweaksButton.classList.toggle("dc-on", sideTab === "tweaks");
+    propertiesButton.classList.toggle("dc-on", sideTab === "properties");
     sendTweakScan();
+    sendLayers();
+    renderTree();
   }
 
   /** The user picked the panel themselves, so leaving the Comment tool keeps it. */
@@ -866,12 +892,146 @@ export function mountCanvas(options: CanvasOptions): CanvasHandle {
     setSide(tab);
   }
 
-  function toggleSide(tab: SideTab): void {
-    chooseSide(!side.hidden && sideTab === tab ? null : tab);
+  /** Opens the panel on whatever it showed last, or closes it. */
+  function togglePanel(): void {
+    chooseSide(side.hidden ? sideTab : null);
   }
 
   function closeSide(): void {
     chooseSide(null);
+  }
+
+  // ---- Properties --------------------------------------------------------------------------
+
+  function propertiesShown(): boolean {
+    return !side.hidden && sideTab === "properties";
+  }
+
+  /** The pages report their named elements and the selection only while the panel is open. */
+  function sendLayers(board?: Board): void {
+    const on = propertiesShown();
+    if (board) post(board, { type: "layers", on });
+    else broadcast({ type: "layers", on });
+  }
+
+  function selectLayer(board: Board, id: string): void {
+    if (mode !== "move") setMode("move");
+    for (const other of boards.values()) if (other !== board && other.ready) post(other, { type: "select", id: null });
+    post(board, { type: "select", id });
+  }
+
+  function onSelection(board: Board, node: Selection | null): void {
+    if (node) {
+      const before = selection && selection.boardId !== board.view.id ? boards.get(selection.boardId) : undefined;
+      if (before?.ready) post(before, { type: "select", id: null });
+      selection = { boardId: board.view.id, node };
+    } else if (selection?.boardId === board.view.id) selection = null;
+    renderTree(true);
+  }
+
+  function treeRow(depth: number, key: string, kids: boolean, onClick: () => void): HTMLElement {
+    const row = el("div", "dc-tree-row");
+    row.style.paddingLeft = `${6 + depth * 14}px`;
+    const fold = el("button", "dc-tree-fold");
+    fold.type = "button";
+    fold.tabIndex = -1;
+    if (kids) {
+      fold.innerHTML = icon("chevron");
+      fold.classList.toggle("dc-folded", folded.has(key));
+      fold.addEventListener("click", (event) => {
+        event.stopPropagation();
+        if (folded.has(key)) folded.delete(key);
+        else folded.add(key);
+        renderTree();
+      });
+    } else fold.disabled = true;
+    row.append(fold);
+    row.addEventListener("click", onClick);
+    return row;
+  }
+
+  /** Each artboard, and the elements the agent named in it, nested as they are in the page. */
+  function renderTree(reveal = false): void {
+    if (!propertiesShown()) return;
+    const scroll = tree.scrollTop;
+    tree.innerHTML = "";
+    let named = 0;
+    for (const artboard of design?.artboards ?? []) {
+      const board = boards.get(artboard.id);
+      if (!board) continue;
+      const nodes = board.layers ?? [];
+      named += nodes.length;
+      const children = new Map<number, number[]>();
+      nodes.forEach((node, index) => {
+        const list = children.get(node.parent) ?? [];
+        list.push(index);
+        children.set(node.parent, list);
+      });
+      const head = treeRow(0, artboard.id, nodes.length > 0, () => focusBoard(artboard.id));
+      head.classList.add("dc-tree-board");
+      head.append(el("span", "dc-tree-name", artboard.title));
+      tree.append(head);
+      if (folded.has(artboard.id)) continue;
+      const add = (index: number, depth: number) => {
+        const node = nodes[index]!;
+        const key = `${artboard.id}/${node.id}`;
+        const kids = children.get(index) ?? [];
+        const row = treeRow(depth, key, kids.length > 0, () => selectLayer(board, node.id));
+        row.dataset.layer = key;
+        row.append(el("span", "dc-tree-name", node.id), el("span", "dc-tree-tag", node.tag));
+        const on = selection?.boardId === artboard.id && selection.node.id === node.id;
+        row.classList.toggle("dc-on", on);
+        row.addEventListener("pointerenter", () => post(board, { type: "point", id: node.id }));
+        row.addEventListener("pointerleave", () => post(board, { type: "point", id: null }));
+        tree.append(row);
+        if (!folded.has(key)) for (const kid of kids) add(kid, depth + 1);
+      };
+      for (const root of children.get(-1) ?? []) add(root, 1);
+    }
+    if (named === 0 && (design?.artboards.length ?? 0) > 0) tree.append(el("div", "dc-side-empty", t("noLayers")));
+    tree.scrollTop = scroll;
+    if (reveal) tree.querySelector<HTMLElement>(".dc-tree-row.dc-on")?.scrollIntoView?.({ block: "nearest" });
+    renderProps();
+  }
+
+  /** The selected element's box, text and the styles worth knowing, leaving out the defaults. */
+  function renderProps(): void {
+    props.innerHTML = "";
+    props.hidden = !selection;
+    if (!selection) return;
+    const { node } = selection;
+    // 13.3333px reads as 13.3px
+    const style = (name: string) => (node.styles[name] ?? "").replace(/\d+\.\d{2,}/g, (n) => String(Math.round(Number(n) * 10) / 10));
+    const round = (n: number) => String(Math.round(n));
+    const head = el("div", "dc-props-head");
+    head.append(el("span", "", node.id), el("span", "dc-tree-tag", node.tag));
+    const grid = el("div", "dc-props-grid");
+    const row = (key: string, value: string, swatch?: string) => {
+      if (!value) return;
+      const cell = el("span", "dc-props-value");
+      if (swatch) {
+        const chip = el("span", "dc-swatch");
+        chip.style.background = swatch;
+        cell.append(chip);
+      }
+      cell.append(doc.createTextNode(value));
+      grid.append(el("span", "dc-props-label", t(key)), cell);
+    };
+    const blank = (value: string) => !value || /^(0px\s*)+$/.test(value) || value === "rgba(0, 0, 0, 0)" || value === "transparent";
+    row("propPosition", `${round(node.rect.x)}, ${round(node.rect.y)}`);
+    row("propSize", `${round(node.rect.width)} × ${round(node.rect.height)}`);
+    row("propText", node.text);
+    const family = (style("font-family").split(",")[0] ?? "").replace(/["']/g, "").trim();
+    row("propFont", [family, style("font-size"), style("font-weight")].filter(Boolean).join(" · "));
+    if (style("line-height") !== "normal") row("propLineHeight", style("line-height"));
+    row("propColor", style("color"), style("color"));
+    if (!blank(style("background-color"))) row("propBackground", style("background-color"), style("background-color"));
+    if (!blank(style("padding"))) row("propPadding", style("padding"));
+    if (!blank(style("margin"))) row("propMargin", style("margin"));
+    if (!blank(style("border-radius"))) row("propRadius", style("border-radius"));
+    if (style("opacity") && style("opacity") !== "1") row("propOpacity", style("opacity"));
+    row("propDisplay", style("display"));
+    props.append(head, grid);
   }
 
   function handleKey(key: string, meta: boolean, shift: boolean): boolean {
@@ -1888,6 +2048,7 @@ export function mountCanvas(options: CanvasOptions): CanvasHandle {
         post(board, { type: "zoom", zoom: view.zoom });
         sendTweaks(board);
         sendTweakScan(board);
+        sendLayers(board);
         if (tweakShown) post(board, { type: "tweak-show", name: tweakShown });
         sendPins();
         resize(board, message.height);
@@ -1937,6 +2098,13 @@ export function mountCanvas(options: CanvasOptions): CanvasHandle {
         unmovableToastAt = now;
         break;
       }
+      case "layers":
+        board.layers = message.nodes;
+        renderTree();
+        break;
+      case "selection":
+        onSelection(board, message.node);
+        break;
       case "unmovable": {
         const now = Date.now();
         if (now - unmovableToastAt > 3000) toast(t(message.reason === "unit" ? "notMovableUnit" : "notMovable"));

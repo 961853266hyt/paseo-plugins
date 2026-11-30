@@ -171,35 +171,115 @@ describe("canvas", () => {
   });
 });
 
+describe("properties panel", () => {
+  test("shows each artboard's named elements as a tree, selects from it, and shows the selection", async () => {
+    const host = mount(fakeApi(design([])));
+    await settle();
+    const frame = host.querySelector("iframe.dc-board-frame") as HTMLIFrameElement;
+    const source = frame.contentWindow;
+    if (!source) return; // happy-dom without iframe windows: covered by the browser check
+    const toPage: { type: string; [key: string]: unknown }[] = [];
+    source.postMessage = ((message: (typeof toPage)[number]) => toPage.push(message)) as typeof source.postMessage;
+    const say = (data: object) => window.dispatchEvent(new MessageEvent("message", { source, data: { mark: "design-canvas/1", ...data } }));
+    say({ type: "ready", height: 400 });
+    const pane = host.querySelector('[data-testid="design-canvas-properties"]') as HTMLElement;
+    const rows = () => [...pane.querySelectorAll(".dc-tree-row")].map((row) => `${row.getAttribute("style")?.match(/\d+/)?.[0]} ${row.textContent}`);
+    const props = pane.querySelector(".dc-props") as HTMLElement;
+
+    (host.querySelector('[data-testid="design-canvas-panel"]') as HTMLButtonElement).click();
+    (host.querySelector('.dc-side-head [data-side="properties"]') as HTMLButtonElement).click();
+    expect(host.querySelector<HTMLElement>(".dc-side-head .dc-tab.dc-on")?.dataset.side).toBe("properties");
+    expect(toPage.filter((m) => m.type === "layers").at(-1)).toMatchObject({ on: true });
+    say({
+      type: "layers",
+      nodes: [
+        { id: "hero", tag: "main", parent: -1 },
+        { id: "cta", tag: "button", parent: 0 },
+        { id: "foot", tag: "footer", parent: -1 },
+      ],
+    });
+    expect(rows()).toEqual(["6 Desktop", "20 heromain", "34 ctabutton", "20 footfooter"]);
+
+    // Folding a row hides what it holds.
+    (pane.querySelector('[data-layer="desktop/hero"] .dc-tree-fold') as HTMLButtonElement).click();
+    expect(rows()).toEqual(["6 Desktop", "20 heromain", "20 footfooter"]);
+    (pane.querySelector('[data-layer="desktop/hero"] .dc-tree-fold') as HTMLButtonElement).click();
+
+    const cta = () => pane.querySelector('[data-layer="desktop/cta"]') as HTMLElement;
+    cta().dispatchEvent(new PointerEvent("pointerenter"));
+    expect(toPage.at(-1)).toMatchObject({ type: "point", id: "cta" });
+    host.querySelector<HTMLElement>('[data-tool="comment"]')!.click();
+    cta().click();
+    expect(host.querySelector(".dc-btn.dc-on[data-tool]")?.getAttribute("data-tool")).toBe("move");
+    expect(toPage.at(-1)).toMatchObject({ type: "select", id: "cta" });
+
+    expect(props.hidden).toBe(true);
+    const styles = { color: "rgb(0, 0, 0)", "background-color": "rgba(0, 0, 0, 0)", padding: "8px 16px", margin: "0px", "font-family": '"Inter", sans-serif', "font-size": "13.3333px", "font-weight": "600", "line-height": "normal", "border-radius": "0px", opacity: "1", display: "inline-block" };
+    say({ type: "selection", node: { id: "cta", tag: "button", text: "Buy", rect: { x: 40.4, y: 120, width: 80, height: 32.6 }, styles } });
+    expect(cta().classList.contains("dc-on")).toBe(true);
+    expect(props.hidden).toBe(false);
+    const shown = [...props.querySelectorAll(".dc-props-label")].map((label) => `${label.textContent}=${label.nextElementSibling?.textContent}`);
+    expect(shown).toEqual([
+      "propPosition=40, 120",
+      "propSize=80 × 33",
+      "propText=Buy",
+      "propFont=Inter · 13.3px · 600",
+      "propColor=rgb(0, 0, 0)",
+      "propPadding=8px 16px",
+      "propDisplay=inline-block",
+    ]);
+
+    say({ type: "selection", node: null });
+    expect(props.hidden).toBe(true);
+    expect(cta().classList.contains("dc-on")).toBe(false);
+
+    (host.querySelector('.dc-side-head [aria-label="close"]') as HTMLButtonElement).click();
+    expect(toPage.filter((m) => m.type === "layers").at(-1)).toMatchObject({ on: false });
+  });
+});
+
 describe("side panel", () => {
   async function setup() {
     const host = mount(fakeApi(design([comment])));
     await settle();
     const root = host.querySelector('[data-testid="design-canvas"]') as HTMLElement;
     const side = host.querySelector(".dc-side") as HTMLElement;
-    const toggle = (name: string) => host.querySelector(`.dc-toolbar [data-side="${name}"]`) as HTMLButtonElement;
+    const toggle = (name: string) => host.querySelector(`.dc-side-head [data-side="${name}"]`) as HTMLButtonElement;
+    const panel = host.querySelector('[data-testid="design-canvas-panel"]') as HTMLButtonElement;
     const key = (k: string) => root.dispatchEvent(new KeyboardEvent("keydown", { key: k, bubbles: true }));
-    const shown = () => (side.hidden ? null : host.querySelector(".dc-side-title")?.textContent);
-    return { host, side, toggle, key, shown };
+    const shown = () => (side.hidden ? null : host.querySelector<HTMLElement>(".dc-side-head .dc-tab.dc-on")?.dataset.side);
+    return { host, side, toggle, panel, key, shown };
   }
 
-  test("the toolbar toggles pick the panel; its head names it and closes it", async () => {
-    const { host, toggle, shown } = await setup();
-    expect(host.querySelectorAll(".dc-side-head .dc-tab")).toHaveLength(0);
+  test("one toolbar button opens and closes the panel; the tabs along its top pick what it shows", async () => {
+    const { host, toggle, panel, shown } = await setup();
+    expect(host.querySelectorAll(".dc-toolbar [data-side]")).toHaveLength(0);
     expect([...host.querySelectorAll(".dc-toolbar .dc-btn")].some((b) => b.textContent === "newDesign")).toBe(false);
+    expect([...host.querySelectorAll(".dc-side-head [data-side]")].map((b) => (b as HTMLElement).dataset.side)).toEqual(["properties", "tweaks", "comments"]);
     expect(toggle("comments").querySelector(".dc-badge")?.textContent).toBe("1");
-    expect(toggle("tweaks").textContent).toBe("tweaks");
+    expect(toggle("tweaks").querySelector(".dc-badge")).toBeNull();
+    expect(shown()).toBeNull();
+    panel.click();
+    expect(shown()).toBe("comments");
+    expect(panel.classList.contains("dc-on")).toBe(true);
     toggle("tweaks").click();
     expect(shown()).toBe("tweaks");
     expect(toggle("tweaks").classList.contains("dc-on")).toBe(true);
-    expect((host.querySelector(".dc-side-head .dc-check") as HTMLElement).hidden).toBe(true);
+    expect(toggle("comments").classList.contains("dc-on")).toBe(false);
+    expect((host.querySelector(".dc-pane-bar .dc-check")!.closest(".dc-pane") as HTMLElement).hidden).toBe(true);
+    // Clicking the shown one keeps it.
+    toggle("tweaks").click();
+    expect(shown()).toBe("tweaks");
+    panel.click();
+    expect(shown()).toBeNull();
+    expect(panel.classList.contains("dc-on")).toBe(false);
+    // It opens again on what it showed last.
+    panel.click();
+    expect(shown()).toBe("tweaks");
     toggle("comments").click();
-    expect(shown()).toBe("comments");
-    expect(toggle("tweaks").classList.contains("dc-on")).toBe(false);
-    expect((host.querySelector(".dc-side-head .dc-check") as HTMLElement).hidden).toBe(false);
+    expect((host.querySelector(".dc-pane-bar .dc-check")!.closest(".dc-pane") as HTMLElement).hidden).toBe(false);
     (host.querySelector('.dc-side-head [aria-label="close"]') as HTMLButtonElement).click();
     expect(shown()).toBeNull();
-    expect(toggle("comments").classList.contains("dc-on")).toBe(false);
   });
 
   test("the Comment tool brings up the comments, and leaving it puts back the panel it replaced", async () => {
@@ -481,7 +561,7 @@ describe("tweak reach", () => {
     view.artboards[0]!.html = "<!doctype html><style>p { gap: var(--gap) }</style><p>Hi</p>";
     const host = mount(fakeApi(view));
     await settle();
-    (host.querySelector('.dc-toolbar [data-side="tweaks"]') as HTMLButtonElement).click();
+    (host.querySelector('.dc-side-head [data-side="tweaks"]') as HTMLButtonElement).click();
     const frame = host.querySelector("iframe.dc-board-frame") as HTMLIFrameElement;
     const source = frame.contentWindow;
     if (!source) return; // happy-dom without iframe windows: covered by the browser check

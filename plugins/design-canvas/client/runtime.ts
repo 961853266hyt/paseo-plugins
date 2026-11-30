@@ -32,6 +32,13 @@ export const RUNTIME_SOURCE = String.raw`(function () {
   var drag = null;
   // The text being edited: { span, before, target }
   var editing = null;
+  // Properties panel: while it is open, the page reports its named elements and the selection
+  var layersOn = false;
+  var layersAt = 0;
+  var lastLayers = "";
+  var lastSelection = "";
+  // The element a row of the panel points at
+  var layerHover = null;
   var frameQueued = false;
   var lastHeight = -1;
   // Tweaks: the variables the open Tweaks panel lists, the one being shown, and the drawing of it
@@ -639,8 +646,9 @@ export const RUNTIME_SOURCE = String.raw`(function () {
     if (!layer) return;
     grid.style.display = guides ? "block" : "none";
     var hovering = (mode === "comment" || mode === "move") && hovered && hovered.isConnected && hovered !== selected && !drag && !editing;
-    hoverBox.className = "box hover" + (mode === "move" ? " move" : "");
-    place(hoverBox, hovering ? pageRect(hovered) : null, 1.5);
+    var pointed = layerHover && layerHover.isConnected && layerHover !== selected ? layerHover : null;
+    hoverBox.className = "box hover" + (mode === "move" || pointed ? " move" : "");
+    place(hoverBox, pointed ? pageRect(pointed) : hovering ? pageRect(hovered) : null, 1.5);
     place(pickBox, picked && picked.isConnected ? pageRect(picked) : null, 2);
     var boxed = editing ? editing.span : mode === "move" && selected && selected.isConnected ? selected : null;
     selBox.className = "box sel" + (editing ? " text" : "");
@@ -670,6 +678,61 @@ export const RUNTIME_SOURCE = String.raw`(function () {
       layer.appendChild(dot);
     });
     reportSize();
+    reportLayers();
+    reportSelection();
+  }
+
+  function named(id) {
+    if (typeof id !== "string" || !id) return null;
+    var el = document.querySelector('[data-dc-id="' + CSS.escape(id) + '"]');
+    return el && el !== document.documentElement && el !== document.body ? el : null;
+  }
+
+  /** The named elements in page order, each with the index of the nearest named element around it. */
+  function layerNodes() {
+    var all = document.querySelectorAll("[data-dc-id]");
+    var nodes = [], index = new Map();
+    for (var i = 0; i < all.length && nodes.length < 2000; i++) {
+      var el = all[i];
+      if (el === document.documentElement || el === document.body || isOurs(el)) continue;
+      var parent = -1;
+      for (var up = el.parentElement; up; up = up.parentElement) {
+        if (index.has(up)) { parent = index.get(up); break; }
+      }
+      index.set(el, nodes.length);
+      nodes.push({ id: el.getAttribute("data-dc-id").slice(0, 120), tag: el.tagName.toLowerCase().slice(0, 40), parent: parent });
+    }
+    return nodes;
+  }
+
+  /** Sends the tree when it changed, at most every 400 ms; the 1 s render tick catches the rest. */
+  function reportLayers() {
+    if (!layersOn || Date.now() - layersAt < 400) return;
+    layersAt = Date.now();
+    var nodes = layerNodes();
+    var key = JSON.stringify(nodes);
+    if (key === lastLayers) return;
+    lastLayers = key;
+    post({ type: "layers", nodes: nodes });
+  }
+
+  var PROPERTY_STYLES = ["display", "color", "background-color", "font-family", "font-size", "font-weight", "line-height",
+    "padding", "margin", "border-radius", "opacity"];
+
+  function reportSelection() {
+    if (!layersOn) return;
+    var el = mode === "move" && !editing && selected && selected.isConnected ? selected : null;
+    var node = null;
+    if (el) {
+      var cs = getComputedStyle(el), styles = {};
+      PROPERTY_STYLES.forEach(function (name) { styles[name] = String(cs.getPropertyValue(name) || "").slice(0, 200); });
+      node = { id: (el.getAttribute("data-dc-id") || "").slice(0, 120), tag: el.tagName.toLowerCase().slice(0, 40),
+        text: clip(el.innerText || el.textContent, 120), rect: pageRect(el), styles: styles };
+    }
+    var key = JSON.stringify(node);
+    if (key === lastSelection) return;
+    lastSelection = key;
+    post({ type: "selection", node: node });
   }
 
   /**
@@ -752,6 +815,18 @@ export const RUNTIME_SOURCE = String.raw`(function () {
       picked = null;
       selected = null;
       endEdit(true);
+    } else if (data.type === "layers") {
+      layersOn = !!data.on;
+      layersAt = 0;
+      lastLayers = "";
+      lastSelection = "";
+      if (!layersOn) layerHover = null;
+    } else if (data.type === "select") {
+      endEdit(true);
+      selected = mode === "move" ? named(data.id) : null;
+      hovered = null;
+    } else if (data.type === "point") {
+      layerHover = named(data.id);
     } else if (data.type === "clear-hover") {
       hoverTweaks(null);
       if (!hovered) return;

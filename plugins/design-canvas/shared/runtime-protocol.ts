@@ -48,7 +48,13 @@ export type ToRuntime =
   /** CSS custom properties on the page's root; "" removes one so the page's own value applies. */
   | { mark: typeof PROTOCOL_MARK; type: "tweaks"; vars: Record<string, string> }
   /** The pointer is over the canvas, not this page; iframes do not always hear it leave. */
-  | { mark: typeof PROTOCOL_MARK; type: "clear-hover" };
+  | { mark: typeof PROTOCOL_MARK; type: "clear-hover" }
+  /** The Properties panel opened or closed: report the named elements and the selection while it is open. */
+  | { mark: typeof PROTOCOL_MARK; type: "layers"; on: boolean }
+  /** Select a named element with the Move tool; null clears. */
+  | { mark: typeof PROTOCOL_MARK; type: "select"; id: string | null }
+  /** Outline a named element, for the panel row under the pointer; null stops. */
+  | { mark: typeof PROTOCOL_MARK; type: "point"; id: string | null };
 
 /** A message to the runtime before the marker is added. */
 export type RuntimeCommand = ToRuntime extends infer Message
@@ -60,6 +66,20 @@ export type RuntimeCommand = ToRuntime extends infer Message
 const base = { mark: z.literal(PROTOCOL_MARK) };
 
 /** Messages from a design's iframe. The design's own scripts can post too, so all of it is validated. */
+/** A named element, and the index of the nearest named element around it (-1 for none). */
+export const layerNodeSchema = z.object({ id: z.string().min(1).max(120), tag: z.string().max(40), parent: z.number().int().min(-1) });
+export type LayerNode = z.infer<typeof layerNodeSchema>;
+
+/** The selected element, as the Properties panel shows it. `rect` is in page coordinates. */
+export const selectionSchema = z.object({
+  id: z.string().max(120),
+  tag: z.string().max(40),
+  text: z.string().max(200),
+  rect: rectSchema,
+  styles: z.record(z.string().max(40), z.string().max(200)),
+});
+export type Selection = z.infer<typeof selectionSchema>;
+
 export const fromRuntimeSchema = z.discriminatedUnion("type", [
   z.object({ ...base, type: z.literal("ready"), height: z.number() }),
   z.object({ ...base, type: z.literal("size"), height: z.number() }),
@@ -100,5 +120,9 @@ export const fromRuntimeSchema = z.discriminatedUnion("type", [
   z.object({ ...base, type: z.literal("editing"), on: z.boolean() }),
   /** A click on a link to another page of the design, e.g. `checkout.html`. */
   z.object({ ...base, type: z.literal("navigate"), file: z.string().max(200) }),
+  /** The page's named elements, while the Properties panel is open. */
+  z.object({ ...base, type: z.literal("layers"), nodes: z.array(layerNodeSchema).max(2000) }),
+  /** What the Move tool has selected on this page, while the Properties panel is open. */
+  z.object({ ...base, type: z.literal("selection"), node: selectionSchema.nullable() }),
 ]);
 export type FromRuntime = z.infer<typeof fromRuntimeSchema>;

@@ -20,6 +20,7 @@ On the canvas:
 - **Comment** (C) opens the comments panel and highlights the element under the pointer. A click picks the nearest element the agent named, and Alt+click picks the exact one. Write what should change and press Ctrl/Cmd+Enter.
 - Comments wait as numbered pins until you press **Send to the agent**, which hands them over in one message naming each element. The agent marks each one resolved with a line on what it changed; resolved pins turn green and you can reopen them.
 - **Tweaks** shows the controls the agent declared for a design: colors, sliders, switches and choices, each driving a CSS variable. Every artboard follows as you drag, and the values are saved to `tweaks.css`. Hover a tweak to see what it drives: its elements are outlined on every artboard, the rest fades, and each tweak says how many elements on how many artboards it reaches. Hover an element on an artboard to light up the tweaks that drive it. **Reset** goes back to the defaults, **Write into design** asks the agent to put the current values into the design's CSS and defaults, and **Ask the agent for tweaks** has the agent pick the values worth tuning and set them up.
+- **Properties** lists each artboard's named elements as a tree. Hover a row to outline the element, click it to select it with Move; the panel shows the selected element's position, size, text and main styles.
 
 ![Three variants of a design side by side, with two comments waiting to be sent](https://raw.githubusercontent.com/961853266hyt/paseo-plugins/main/plugins/design-canvas/assets/canvas.png)
 

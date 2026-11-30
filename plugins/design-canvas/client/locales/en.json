@@ -97,5 +97,20 @@
   "briefPlaceholder": "What do you want to design?",
   "searchProjects": "Search projects",
   "add": "Add",
-  "dropZipOnly": "Drop a .zip exported from a design canvas."
+  "dropZipOnly": "Drop a .zip exported from a design canvas.",
+  "properties": "Properties",
+  "noLayers": "No named elements",
+  "propPosition": "Position",
+  "propSize": "Size",
+  "propText": "Text",
+  "propFont": "Font",
+  "propLineHeight": "Line height",
+  "propColor": "Color",
+  "propBackground": "Background",
+  "propPadding": "Padding",
+  "propMargin": "Margin",
+  "propRadius": "Radius",
+  "propOpacity": "Opacity",
+  "propDisplay": "Display",
+  "panel": "Panel"
 }
