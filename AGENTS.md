@@ -24,3 +24,15 @@ Each plugin keeps its own `plugins/<id>/CHANGELOG.md`, written to [Keep a Change
   ```
 
 Entries written before this rule keep their old format; don't rewrite them unless asked.
+
+## Releases
+
+- Each plugin is versioned on its own: `plugins/<id>/package.json`, its `CHANGELOG.md`, and a tag `<id>-v<version>`. The root `package.json` only sets up the workspace.
+- To release: raise the version, rename `[Unreleased]`, run `npm run typecheck`, `npm test` and `npm publish --dry-run` in the plugin's directory, commit, tag, push the commit and the tag. Update `README.md` (npm shows it) and `OVERVIEW.md` (the registry shows it) when behaviour changes; install commands go in the README only, the registry rejects them in an overview.
+- `npm publish` is run by the maintainer in a terminal: the account confirms writes with a passkey, and from a script npm fails with `EOTP`. A `404 Not Found - PUT` means the npm login expired (`npm login --auth-type=web`).
+- The registry checks npm twice a day and opens an update for review on its own.
+- Releases don't touch the root `package-lock.json`. When a plugin is added or its dependencies change, regenerate it from a clean checkout with `npm install --package-lock-only` so `npm ci` keeps working.
+
+## Adding a plugin
+
+Create `plugins/<id>/` with `paseo plugin init`, give it a `package.json` without `"private": true`, an `OVERVIEW.md`, a `README.md`, a `CHANGELOG.md` and a license, and add it to the table in the root README. Publish it to npm, then submit it through the registry form at https://github.com/getpaseo/plugins.
