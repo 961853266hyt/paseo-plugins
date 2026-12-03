@@ -369,6 +369,10 @@ export function openEditor(options: EditorOptions): EditorHandle {
       return;
     }
     if (!draft) return;
+    // macOS/Electron occasionally delivers a synthetic pointermove with no buttons pressed
+    // and stale coordinates near the window's top-left corner mid-drag. Appending it would
+    // bend the stroke to (0,0), so moves without a held button are ignored while drawing.
+    if (event.buttons === 0) return;
     const point = toImage(event);
     if (draft.kind === "crop") draft = { ...draft, to: point };
     else if (draft.shape.kind === "pen") draft = { kind: "shape", shape: { ...draft.shape, points: [...draft.shape.points, point] } };
