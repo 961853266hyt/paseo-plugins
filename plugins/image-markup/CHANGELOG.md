@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+## [0.3.1] - 2026-12-03
+
+### Fixed
+
+- Fixed pen strokes on the macOS desktop app getting a straight line from the image's top-left corner ([#11](https://github.com/961853266hyt/paseo-plugins/pull/11), thanks [@benjaminfrombe](https://github.com/benjaminfrombe))
+
 ## [0.3.0] - 2026-12-01
 
 ### Added
@@ -41,6 +47,7 @@ First release.
   the message box, can replace the original. Copy and Download are there too.
 - Web and desktop app, Paseo 0.12 or later, in English or Simplified Chinese on Paseo 0.13.
 
-[Unreleased]: https://github.com/961853266hyt/paseo-plugins/compare/image-markup-v0.3.0...HEAD
+[Unreleased]: https://github.com/961853266hyt/paseo-plugins/compare/image-markup-v0.3.1...HEAD
+[0.3.1]: https://github.com/961853266hyt/paseo-plugins/compare/image-markup-v0.3.0...image-markup-v0.3.1
 [0.3.0]: https://github.com/961853266hyt/paseo-plugins/compare/image-markup-v0.2.0...image-markup-v0.3.0
 [0.2.0]: https://github.com/961853266hyt/paseo-plugins/compare/image-markup-v0.1.0...image-markup-v0.2.0
