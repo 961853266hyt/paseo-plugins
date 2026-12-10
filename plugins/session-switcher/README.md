@@ -3,6 +3,8 @@ OVERVIEW.md, so change both together. -->
 
 # Session switcher for Paseo
 
+> **Deprecated.** Paseo 0.20 and later has its own switcher ([getpaseo/paseo#12116](https://github.com/getpaseo/paseo/pull/12116)), so this plugin will not be developed further.
+
 A [Paseo](https://paseo.sh) plugin. Session switcher brings Cmd+Tab to agent sessions. Hold **Option** and press **Tab** to go back to the session you were just looking at; keep holding Option and press Tab again to reach older ones, then let go to open the one selected. In the Windows and Linux desktop app the shortcut is **Ctrl+Tab**.
 
 Each row shows the session's title, its workspace, its status with the sidebar's colored dot, the project's icon, and when you last viewed it. Sessions you have not opened on this device follow the ones you have, most recently active first.

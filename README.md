@@ -2,13 +2,13 @@
 
 Plugins for [Paseo](https://paseo.sh), one per directory under `plugins/`.
 
-| Plugin | What it does |
-| --- | --- |
-| [Prompt suggestions](plugins/prompt-suggestions) | Predicts your next prompt after each agent turn. Tab accepts it on web and desktop; phones get a tap-to-send card. Needs the Claude Code CLI on the daemon host. |
-| [Better btw](plugins/better-btw) | Claude Code's `/btw`: ask about an agent's conversation without interrupting it; the answer never enters its history. Needs the Claude Code CLI on the daemon host. |
-| [Image markup](plugins/image-markup) | Annotate a chat image with pen, arrows, boxes, text, blur and crop, then add it to your message. Web and desktop app. |
-| [Design canvas](plugins/design-canvas) | Where humans and agents design together. Web and desktop app, Paseo 0.14 or later. |
-| [Session switcher](plugins/session-switcher) | Option+Tab (Ctrl+Tab in the Windows and Linux desktop app) switches between recently viewed agent sessions, like Cmd+Tab. Web and desktop app, Paseo 0.15 or later. |
+| Plugin | What it does | Downloads |
+| --- | --- | --- |
+| [Prompt suggestions](plugins/prompt-suggestions) | Predicts your next prompt after each agent turn. Tab accepts it on web and desktop; phones get a tap-to-send card. Needs the Claude Code CLI on the daemon host. | [![npm downloads](https://img.shields.io/npm/dt/paseo-prompt-suggestions)](https://www.npmjs.com/package/paseo-prompt-suggestions) |
+| [Better btw](plugins/better-btw) | Claude Code's `/btw`: ask about an agent's conversation without interrupting it; the answer never enters its history. Needs the Claude Code CLI on the daemon host. | [![npm downloads](https://img.shields.io/npm/dt/paseo-better-btw)](https://www.npmjs.com/package/paseo-better-btw) |
+| [Image markup](plugins/image-markup) | Annotate a chat image with pen, arrows, boxes, text, blur and crop, then add it to your message. Web and desktop app. | [![npm downloads](https://img.shields.io/npm/dt/paseo-image-markup)](https://www.npmjs.com/package/paseo-image-markup) |
+| [Design canvas](plugins/design-canvas) | Where humans and agents design together. Web and desktop app, Paseo 0.14 or later. | [![npm downloads](https://img.shields.io/npm/dt/paseo-design-canvas)](https://www.npmjs.com/package/paseo-design-canvas) |
+| [Session switcher](plugins/session-switcher) | **Deprecated:** Paseo 0.20 has its own switcher ([getpaseo/paseo#12116](https://github.com/getpaseo/paseo/pull/12116)). Option+Tab (Ctrl+Tab in the Windows and Linux desktop app) switches between recently viewed agent sessions, like Cmd+Tab. Web and desktop app, Paseo 0.15 or later. |  |
 
 ## Install
 
@@ -22,7 +22,7 @@ paseo plugin add 961853266hyt/design-canvas
 The registry installs the reviewed version. To get a release as soon as it is published, install
 from npm instead, e.g. `paseo plugin install npm:paseo-design-canvas`.
 
-Session switcher is not on the registry or npm yet. Install it from this repository:
+Session switcher is deprecated and not on the registry or npm. Install it from this repository:
 
 ```bash
 paseo plugin install git:961853266hyt/paseo-plugins:plugins/session-switcher

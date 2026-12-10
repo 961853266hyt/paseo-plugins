@@ -1,5 +1,11 @@
 # Changelog
 
+## [Unreleased]
+
+### Deprecated
+
+- Deprecated the plugin: Paseo 0.20 has its own switcher ([getpaseo/paseo#12116](https://github.com/getpaseo/paseo/pull/12116)).
+
 ## 0.1.0
 
 - Option+Tab (Ctrl+Tab in the Windows and Linux desktop app) switches between recently viewed
