@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- Fixed the Design pill making every client watch all agents, which sent each agent change to the app an extra time; on Paseo 0.20 and later it checks only the agent tabs on screen ([#12](https://github.com/961853266hyt/paseo-plugins/issues/12), thanks [@godigi](https://github.com/godigi))
+
 ## [0.5.0] - 2026-11-30
 
 ### Added

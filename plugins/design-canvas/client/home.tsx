@@ -16,6 +16,7 @@ import { canPickFiles, fileToBase64, pickZip, watchFileDrops } from "./files";
 import { messages } from "./i18n";
 import { PLUGIN_ICON_SVG } from "./icons";
 import { createDesign, openDesign } from "./open";
+import { startCanvas } from "./pills";
 import { Thumbnail } from "./thumbnail";
 
 export const HOME_SCREEN_ID = "home";
@@ -150,7 +151,7 @@ function Home({ theme, layout, navigation, client }: PluginScreenProps & { clien
         client,
         paseo,
         navigation,
-        initCanvas: () => callInitCanvas({ workspaceId: target.workspaceId }),
+        initCanvas: () => startCanvas(target.workspaceId, () => callInitCanvas({ workspaceId: target.workspaceId })),
         workspaceId: target.workspaceId,
         known: target.designs.map((design) => design.slug),
         kind,

@@ -31,6 +31,7 @@ import { type CanvasApi, type CanvasHandle, mountCanvas, type Translate } from "
 import { pickZip } from "./files";
 import { messages } from "./i18n";
 import { type Handoff, listenHandoff, takeHandoff } from "./open";
+import { startCanvas } from "./pills";
 import { startDesign } from "./start";
 
 const tabStateSchema = z.object({ slug: z.string().nullable() });
@@ -100,7 +101,7 @@ export function DesignPanel({ theme, workspaceId, params, tab }: PluginAgentPane
       startDesign: (brief) =>
         startDesign({
           paseo: latest.current.paseo,
-          initCanvas: () => latest.current.calls.initCanvas({ workspaceId }),
+          initCanvas: () => startCanvas(workspaceId, () => latest.current.calls.initCanvas({ workspaceId })),
           agentId,
           brief,
         }),

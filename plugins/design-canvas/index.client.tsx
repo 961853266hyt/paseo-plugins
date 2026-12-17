@@ -5,7 +5,7 @@ import { PLUGIN_ICON_SVG } from "./client/icons";
 import { DesignPanel } from "./client/panel";
 import { HOME_SCREEN_ID, homeScreen, HomeSidebarItem } from "./client/home";
 import { PANEL_ID } from "./client/open";
-import { contributeDesignPills } from "./client/pills";
+import { contributeDesignPills, startCanvas } from "./client/pills";
 import { startDesign } from "./client/start";
 
 export default function contribute(client: PluginClientContext) {
@@ -32,7 +32,7 @@ export default function contribute(client: PluginClientContext) {
         if (!brief) return;
         await startDesign({
           paseo,
-          initCanvas: () => rpc(initCanvas, { workspaceId: workspace.id }),
+          initCanvas: () => startCanvas(workspace.id, () => rpc(initCanvas, { workspaceId: workspace.id })),
           agentId: agent.id,
           brief,
         });
