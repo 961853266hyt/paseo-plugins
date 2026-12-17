@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Changed
+
+- Changed the canvas to open beside the agent's chat instead of in a tab behind it, on Paseo 0.19 and later; a canvas tab you moved stays where you put it ([#9](https://github.com/961853266hyt/paseo-plugins/issues/9))
+
 ### Fixed
 
 - Fixed the Design pill making every client watch all agents, which sent each agent change to the app an extra time; on Paseo 0.20 and later it checks only the agent tabs on screen ([#12](https://github.com/961853266hyt/paseo-plugins/issues/12), thanks [@godigi](https://github.com/godigi))

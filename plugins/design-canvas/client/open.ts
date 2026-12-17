@@ -1,4 +1,9 @@
-import type { PluginClientContext, PluginCommandCapabilities } from "@getpaseo/plugin/client";
+import type {
+  PluginClientContext,
+  PluginCommandCapabilities,
+  PluginTabPlacement,
+  PluginWorkspaceLayoutState,
+} from "@getpaseo/plugin/client";
 import type { DesignKind } from "../shared/design";
 import { ENABLED_LABEL, newDesignPrompt } from "../shared/prompts";
 
@@ -6,6 +11,30 @@ type Paseo = PluginCommandCapabilities["paseo"];
 type Navigation = { openAgent(input: { agentId: string }): void } | undefined;
 
 export const PANEL_ID = "design";
+
+/**
+ * Opens the agent's Design tab beside its chat: in another pane when the workspace has one, else in
+ * a new pane to the right. A Design tab that is already open stays where the user put it, and
+ * phones show it over the chat. Before Paseo 0.19 it opens as a tab.
+ */
+export function showCanvas(client: PluginClientContext, workspaceId: string, agentId: string): void {
+  // COMPAT(workspaceLayout): Paseo 0.19 added workspaceLayout; remove once 0.19 is the minimum.
+  if (typeof client.workspaceLayout !== "function") {
+    client.openPanel(PANEL_ID, { workspaceId, agentId });
+    return;
+  }
+  const layout = client.workspaceLayout(workspaceId);
+  layout.open({ panelId: PANEL_ID, params: { agentId } }, { placement: besideChat(layout.get(), agentId) });
+}
+
+export function besideChat(state: PluginWorkspaceLayoutState, agentId: string): PluginTabPlacement {
+  const chat = state.tabs.find((tab) => tab.panelId === "paseo/agent" && tab.params.agentId === agentId);
+  const chatPane = chat?.paneId ?? state.focusedPaneId;
+  if (!chatPane) return { type: "focused" };
+  const other = state.panes.find((pane) => pane.kind === "main" && pane.id !== chatPane);
+  if (other) return { type: "pane", paneId: other.id };
+  return { type: "split", paneId: chatPane, side: "right" };
+}
 
 /** What a Design panel should show when it opens, or right away if it is already open. */
 export type Handoff = { kind: "design"; slug: string } | { kind: "new"; known: string[] };
@@ -85,13 +114,13 @@ function oneLine(text: string, max: number): string {
   return flat.length > max ? `${flat.slice(0, max - 1)}…` : flat;
 }
 
-/** Shows the agent's chat, then its Design panel. The app learns of a new agent a moment after it is created. */
+/** Shows the agent's chat, then its Design panel beside it. The app learns of a new agent a moment after it is created. */
 async function showAgentPanel(client: PluginClientContext, navigation: Navigation, workspaceId: string, agentId: string) {
   navigation?.openAgent({ agentId });
   const deadline = Date.now() + 5000;
   for (;;) {
     try {
-      client.openPanel(PANEL_ID, { workspaceId, agentId });
+      showCanvas(client, workspaceId, agentId);
       return;
     } catch (error) {
       if (Date.now() > deadline) throw error;

@@ -5,7 +5,7 @@ import { useEffect, useSyncExternalStore } from "react";
 import { usesCanvas } from "../shared/rpc";
 import { label, messages } from "./i18n";
 import { PLUGIN_ICON_SVG } from "./icons";
-import { PANEL_ID } from "./open";
+import { showCanvas } from "./open";
 
 /** How long a "no canvas here" answer is trusted; an agent may set the workspace up meanwhile. */
 const RECHECK_MS = 20_000;
@@ -68,7 +68,7 @@ export function contributeDesignPills(client: PluginClientContext): () => void {
         icon={{ svg: PLUGIN_ICON_SVG }}
         label={t("panelTitle")}
         title={t("openCanvas")}
-        onPress={() => client.openPanel(PANEL_ID, { workspaceId, agentId })}
+        onPress={() => showCanvas(client, workspaceId, agentId)}
       />
     );
   }
@@ -106,7 +106,7 @@ function watchAgentsForPills(client: PluginClientContext): () => void {
           title: label("openCanvas"),
           icon: { svg: PLUGIN_ICON_SVG },
           label: label("panelTitle"),
-          behavior: { kind: "action", onPress: () => client.openPanel(PANEL_ID, { workspaceId, agentId }) },
+          behavior: { kind: "action", onPress: () => showCanvas(client, workspaceId, agentId) },
         },
       }),
     );

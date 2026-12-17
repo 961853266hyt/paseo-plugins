@@ -1,4 +1,4 @@
-Type `/canvas <what to design>` in any agent chat, and the agent draws it as HTML artboards in the chat's **Design** tab, which shows them as they are written. You look at them side by side, move elements, fix text, tune values and point at what should change, and the agent revises. The designs are files in your workspace, so the agent that drew them can build them too.
+Type `/canvas <what to design>` in any agent chat, and the agent draws it as HTML artboards on a canvas beside the chat, which shows them as they are written. You look at them side by side, move elements, fix text, tune values and point at what should change, and the agent revises. The designs are files in your workspace, so the agent that drew them can build them too.
 
 After that, the **Design** pill above the composer opens that agent's canvas; it shows in workspaces that use the canvas. A bare `/canvas` or **Open the design canvas** in the Command Center opens it too. On an empty canvas, describe what you want and press **Ask the agent**.
 
@@ -18,7 +18,7 @@ On the canvas:
 
 ## Requirements
 
-Paseo 0.14 or later, daemon and app. The canvas runs in the desktop and web apps; the phone apps show a notice.
+Paseo 0.14 or later, daemon and app; before 0.19 the canvas opens as a tab instead of beside the chat. The canvas runs in the desktop and web apps; the phone apps show a notice.
 
 Agents get the design tools (`design_create`, `design_list`, `design_read`, `design_resolve_comments`, `design_set_tweaks`) through Paseo's own agent tools, which Paseo 0.15 turns off by default. Turn them on with:
 
