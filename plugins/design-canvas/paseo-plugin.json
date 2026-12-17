@@ -1,10 +1,10 @@
 {
   "id": "design-canvas",
   "name": "Design canvas",
-  "description": "Where humans and agents design together.",
+  "description": "Type /canvas in any chat to design with your agent on a shared canvas.",
   "translations": {
     "zh-CN": {
-      "description": "人和 agent 一起做设计的地方。"
+      "description": "在任意聊天里输入 /canvas，和 agent 在画布上一起做设计。"
     }
   },
   "icon": "assets/icon.png",
