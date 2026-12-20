@@ -26,6 +26,8 @@
     "modelHint": "“最新”会跟随各系列的最新模型。Haiku 最快；更大的模型预测更慢，也会消耗更多 Claude 用量。",
     "latestHaiku": "最新 Haiku",
     "latestSonnet": "最新 Sonnet",
-    "latestOpus": "最新 Opus"
+    "latestOpus": "最新 Opus",
+    "claudeConfigDir": "Claude 配置目录",
+    "claudeConfigDirHint": "可选。用作预测时的 CLAUDE_CONFIG_DIR 的绝对路径，适用于默认 Claude 配置未登录的主机。留空则使用守护进程的配置。"
   }
 }
