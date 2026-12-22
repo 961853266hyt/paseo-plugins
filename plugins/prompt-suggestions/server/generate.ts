@@ -26,6 +26,8 @@ export interface ClaudeRun {
   args: string[];
   stdin: string;
   cwd: string;
+  /** Extra environment for the CLI, on top of the daemon's. */
+  env?: Record<string, string>;
   timeoutMs: number;
   signal: AbortSignal;
 }
@@ -54,6 +56,8 @@ export type ClaudeRunner = (run: ClaudeRun) => Promise<ClaudeRunResult>;
 export interface GenerateInput {
   transcript: string;
   model: string;
+  /** Claude profile directory; empty or absent inherits the daemon's. */
+  claudeConfigDir?: string;
   signal: AbortSignal;
   /** What is left of the budget; defaults to all of it. */
   timeoutMs?: number;
@@ -72,6 +76,7 @@ export async function generateSuggestion(input: GenerateInput): Promise<string |
       args: buildClaudeArgs(input.model),
       stdin: `Conversation:\n${input.transcript}\n\nThe developer's next message:`,
       cwd,
+      ...(input.claudeConfigDir ? { env: { CLAUDE_CONFIG_DIR: input.claudeConfigDir } } : {}),
       timeoutMs: input.timeoutMs ?? GENERATION_TIMEOUT_MS,
       signal: input.signal,
     });
@@ -154,7 +159,11 @@ function clip(text: string): string {
 
 export const runClaude: ClaudeRunner = (run) =>
   new Promise<ClaudeRunResult>((resolve) => {
-    const child = spawnProcess("claude", run.args, { cwd: run.cwd, stdio: "pipe" });
+    const child = spawnProcess("claude", run.args, {
+      cwd: run.cwd,
+      stdio: "pipe",
+      ...(run.env ? { env: { ...process.env, ...run.env } } : {}),
+    });
     let stdout = "";
     let stderr = "";
     let settled = false;

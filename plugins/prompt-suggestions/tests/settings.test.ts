@@ -3,7 +3,7 @@ import { suggestionSettings, suggestsFor } from "../shared/settings";
 
 describe("suggestion settings", () => {
   test("default to every provider and Haiku, as before settings existed", () => {
-    expect(suggestionSettings.schema.parse({})).toEqual({ providers: [], model: "haiku" });
+    expect(suggestionSettings.schema.parse({})).toEqual({ providers: [], model: "haiku", claudeConfigDir: "" });
   });
 
   test("reject a model that would read as a flag or split into two arguments", () => {
@@ -15,8 +15,8 @@ describe("suggestion settings", () => {
   });
 
   test("suggest for every provider when none is listed", () => {
-    expect(suggestsFor({ providers: [], model: "haiku" }, "opencode")).toBe(true);
-    expect(suggestsFor({ providers: ["claude"], model: "haiku" }, "claude")).toBe(true);
-    expect(suggestsFor({ providers: ["claude"], model: "haiku" }, "codex")).toBe(false);
+    expect(suggestsFor({ providers: [], model: "haiku", claudeConfigDir: "" }, "opencode")).toBe(true);
+    expect(suggestsFor({ providers: ["claude"], model: "haiku", claudeConfigDir: "" }, "claude")).toBe(true);
+    expect(suggestsFor({ providers: ["claude"], model: "haiku", claudeConfigDir: "" }, "codex")).toBe(false);
   });
 });

@@ -16,6 +16,7 @@
 
 - **为哪些 Agent 生成建议**：所有 Agent（默认），或仅 Claude Agent。选择仅 Claude Agent，可以避免把你和 Codex、OpenCode 等其他 Agent 的对话发给 Anthropic。
 - **模型**：最新 Haiku（默认）、最新 Sonnet 或最新 Opus，它们会跟随各系列的最新模型；也可以从 Paseo 为 Claude Agent 提供的列表里选一个具体的 Claude 模型。更大的模型预测更慢，也会消耗更多 Claude 用量。
+- **Claude 配置目录**：默认留空，使用守护进程自己的 Claude 配置。填入绝对路径后，预测会以该目录作为 `CLAUDE_CONFIG_DIR` 运行，适用于默认配置未登录的主机。
 
 选择后立即保存，从下一次预测开始生效，不需要重新加载插件。
 

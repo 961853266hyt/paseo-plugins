@@ -17,6 +17,12 @@ export const suggestionSettings = defineSettings({
       .trim()
       .regex(/^[^\s-]\S*$/, "Enter a model such as haiku")
       .default(DEFAULT_MODEL),
+    /** Claude profile to run as (`CLAUDE_CONFIG_DIR`); empty inherits the daemon's. */
+    claudeConfigDir: z
+      .string()
+      .trim()
+      .refine((dir) => dir === "" || dir.startsWith("/"), "Enter an absolute path")
+      .default(""),
   }),
 });
 

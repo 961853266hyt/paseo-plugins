@@ -7,10 +7,11 @@ import {
 import {
   SettingsAction,
   SettingsCard,
+  SettingsInput,
   SettingsSection,
   SettingsSelect,
 } from "@getpaseo/plugin/client/ui";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Text } from "react-native";
 import { suggestionSettings } from "../shared/settings";
 import { type TextKey, useText } from "./i18n";
@@ -28,6 +29,8 @@ interface TextOption {
 }
 
 const EVERY_AGENT = "every";
+/** Typing pauses this long before the profile directory is saved, so a half-typed path is not. */
+const SAVE_DELAY_MS = 600;
 
 // Other values are provider IDs; every agent is stored as an empty list.
 const agentOptions: TextOption[] = [
@@ -120,7 +123,23 @@ function SettingsForm({ settings, style }: { settings: ReadySettings; style: { c
     },
     [settings],
   );
-  const { providers, model } = settings.values;
+  const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(
+    () => () => {
+      if (saveTimer.current) clearTimeout(saveTimer.current);
+    },
+    [],
+  );
+  const changeConfigDir = useCallback(
+    (text: string) => {
+      if (saveTimer.current) clearTimeout(saveTimer.current);
+      saveTimer.current = setTimeout(() => {
+        void settings.save({ ...settings.values, claudeConfigDir: text.trim() }, settings.revision);
+      }, SAVE_DELAY_MS);
+    },
+    [settings],
+  );
+  const { providers, model, claudeConfigDir } = settings.values;
   return (
     <SettingsSection title={t("settings.section")}>
       <SettingsCard>
@@ -140,6 +159,14 @@ function SettingsForm({ settings, style }: { settings: ReadySettings; style: { c
           options={modelOptions}
           disabled={settings.saving}
           onValueChange={changeModel}
+        />
+        <SettingsInput
+          label={t("settings.claudeConfigDir")}
+          hint={t("settings.claudeConfigDirHint")}
+          initialValue={claudeConfigDir}
+          placeholder="/Users/you/.claude-work"
+          disabled={settings.saving}
+          onChangeText={changeConfigDir}
         />
       </SettingsCard>
       {settings.saveError ? (

@@ -76,6 +76,15 @@ describe("generateSuggestion", () => {
     expect(runs[0]?.timeoutMs).toBeLessThan(30_000);
   });
 
+  test("runs as the configured Claude profile, and inherits the daemon's when none is set", async () => {
+    const { runner, runs } = fakeRunner('{"subtype":"success","result":"run the tests"}');
+    const signal = new AbortController().signal;
+    await generateSuggestion({ transcript: "t", model: "haiku", claudeConfigDir: "/Users/x/.claude-personal", signal, runner });
+    await generateSuggestion({ transcript: "t", model: "haiku", claudeConfigDir: "", signal, runner });
+    expect(runs[0]?.env).toEqual({ CLAUDE_CONFIG_DIR: "/Users/x/.claude-personal" });
+    expect(runs[1]?.env).toBeUndefined();
+  });
+
   test("gives the run only what is left of the budget", async () => {
     const { runner, runs } = fakeRunner('{"subtype":"success","result":"run the tests"}');
     await generateSuggestion({

@@ -26,6 +26,8 @@
     "modelHint": "Latest follows the newest model of each family. Haiku is the fastest; larger models predict more slowly and use more of your Claude usage.",
     "latestHaiku": "Latest Haiku",
     "latestSonnet": "Latest Sonnet",
-    "latestOpus": "Latest Opus"
+    "latestOpus": "Latest Opus",
+    "claudeConfigDir": "Claude profile directory",
+    "claudeConfigDirHint": "Optional. An absolute path used as CLAUDE_CONFIG_DIR for the prediction, for a host where the default Claude profile is not the signed-in one. Empty uses the daemon's."
   }
 }
