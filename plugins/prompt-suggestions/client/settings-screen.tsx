@@ -7,12 +7,13 @@ import {
 import {
   SettingsAction,
   SettingsCard,
+  SettingsInput,
   SettingsSection,
   SettingsSelect,
 } from "@getpaseo/plugin/client/ui";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Text } from "react-native";
-import { suggestionSettings } from "../shared/settings";
+import { isValidPattern, suggestionSettings } from "../shared/settings";
 import { type TextKey, useText } from "./i18n";
 
 type ReadySettings = Extract<SettingsState<typeof suggestionSettings.schema>, { status: "ready" }>;
@@ -28,6 +29,7 @@ interface TextOption {
 }
 
 const EVERY_AGENT = "every";
+const SAVE_DELAY_MS = 600;
 
 // Other values are provider IDs; every agent is stored as an empty list.
 const agentOptions: TextOption[] = [
@@ -120,7 +122,28 @@ function SettingsForm({ settings, style }: { settings: ReadySettings; style: { c
     },
     [settings],
   );
-  const { providers, model } = settings.values;
+  const [patternError, setPatternError] = useState(false);
+  // Saving on every keystroke would race the settings revision, so typing settles first.
+  const latestSettings = useRef(settings);
+  latestSettings.current = settings;
+  const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => () => {
+    if (saveTimer.current) clearTimeout(saveTimer.current);
+  }, []);
+  const changeIgnoredLines = useCallback((text: string) => {
+    const ignoreTrailingLines = text.trim();
+    // An invalid expression is not saved, so the last valid one keeps applying.
+    const valid = isValidPattern(ignoreTrailingLines);
+    setPatternError(!valid);
+    if (saveTimer.current) clearTimeout(saveTimer.current);
+    if (!valid) return;
+    saveTimer.current = setTimeout(() => {
+      const current = latestSettings.current;
+      if (current.values.ignoreTrailingLines === ignoreTrailingLines) return;
+      void current.save({ ...current.values, ignoreTrailingLines }, current.revision);
+    }, SAVE_DELAY_MS);
+  }, []);
+  const { providers, model, ignoreTrailingLines } = settings.values;
   return (
     <SettingsSection title={t("settings.section")}>
       <SettingsCard>
@@ -141,7 +164,19 @@ function SettingsForm({ settings, style }: { settings: ReadySettings; style: { c
           disabled={settings.saving}
           onValueChange={changeModel}
         />
+        <SettingsInput
+          label={t("settings.ignoreTrailingLines")}
+          hint={t("settings.ignoreTrailingLinesHint")}
+          initialValue={ignoreTrailingLines}
+          placeholder="^Status: \\w+$"
+          onChangeText={changeIgnoredLines}
+        />
       </SettingsCard>
+      {patternError ? (
+        <Text accessibilityRole="alert" style={style}>
+          {t("settings.invalidPattern")}
+        </Text>
+      ) : null}
       {settings.saveError ? (
         <Text accessibilityRole="alert" style={style}>
           {settings.saveError}

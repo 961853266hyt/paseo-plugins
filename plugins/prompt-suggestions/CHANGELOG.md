@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.0
+
+- New setting, Ignore trailing lines: a regular expression for lines at the end of the agent's
+  replies to leave out of the prediction. An agent that ends every reply with a fixed status footer
+  otherwise gets no suggestions, because the model reads the footer as the conversation being over.
+
 ## 0.3.0
 
 - On Paseo 0.13 and later the plugin follows the app's language, in English or Simplified

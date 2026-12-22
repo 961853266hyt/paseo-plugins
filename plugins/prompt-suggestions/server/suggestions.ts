@@ -1,5 +1,5 @@
 import type { PluginLifecycleEvents } from "@getpaseo/plugin/server";
-import { type SuggestionSettings, suggestsFor } from "../shared/settings";
+import { type SuggestionSettings, suggestsFor, trailingLinePattern } from "../shared/settings";
 import type { SuggestionRow } from "../shared/suggestion-row";
 import { normalizeSuggestion } from "./filter";
 import { GENERATION_TIMEOUT_MS } from "./generate";
@@ -157,7 +157,7 @@ export function createSuggestionCoordinator(deps: SuggestionCoordinatorDeps): Su
       // Like Claude Code, the first exchange gets no suggestion.
       const hasHistory = timeline.hasOlder || countUserMessages(timeline.items) >= 2;
       if (!hasHistory) return;
-      const transcript = buildTranscript(timeline.items);
+      const transcript = buildTranscript(timeline.items, undefined, trailingLinePattern(settings));
       if (transcript.length === 0) return;
       // Cancelled while the dismissal was written: a listener added now would never hear the abort.
       if (hookSignal.aborted) return;
