@@ -3,7 +3,7 @@
   "openCanvas": "Open the design canvas",
   "slashDescription": "Start a design on the canvas, or open it",
   "slashHint": "what to design",
-  "nativeUnsupported": "The design canvas runs in the Paseo desktop and web apps. Open this workspace there to see and comment on designs.",
+  "nativeUnsupported": "Update Paseo to 0.20 or later to see designs on this phone, or open this workspace in the desktop or web app.",
   "designPicker": "Design",
   "commentMode": "Comment",
   "zoomOut": "Zoom out (⌘/Ctrl −)",

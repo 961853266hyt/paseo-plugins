@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Added
+
+- Added a phone view of the canvas on Paseo 0.20 and later: one artboard at a time, to click through a prototype, comment on its elements and send the comments to the agent; phone-sized browser windows use it too
+
 ### Changed
 
 - Changed the canvas to open beside the agent's chat instead of in a tab behind it, on Paseo 0.19 and later; a canvas tab you moved stays where you put it ([#9](https://github.com/961853266hyt/paseo-plugins/issues/9))

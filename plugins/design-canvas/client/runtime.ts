@@ -859,7 +859,8 @@ export const RUNTIME_SOURCE = String.raw`(function () {
         if (node) startEdit(node);
         else post({ type: "uneditable", reason: "no-text" });
       }
-      event.preventDefault();
+      // A cancelled touchstart never becomes a click, and a tap is how a phone picks an element.
+      if (type !== "touchstart") event.preventDefault();
       event.stopPropagation();
     }, true);
   });

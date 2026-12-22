@@ -47,7 +47,7 @@ Update it later with `paseo plugin update design-canvas`. Plugins are trusted co
 
 ## Requirements
 
-Paseo 0.14 or later, daemon and app; before 0.19 the canvas opens as a tab instead of beside the chat. The canvas runs in the desktop and web apps; the phone apps show a notice.
+Paseo 0.14 or later, daemon and app; before 0.19 the canvas opens as a tab instead of beside the chat. The full canvas runs in the desktop and web apps. On a phone (Paseo 0.20 or later) it shows one artboard at a time, to click through and to comment on; older phone apps show a notice.
 
 Agents get the design tools (`design_create`, `design_list`, `design_read`, `design_resolve_comments`, `design_set_tweaks`) through Paseo's own agent tools, which Paseo 0.15 turns off by default. Turn them on with:
 

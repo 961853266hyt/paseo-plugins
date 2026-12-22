@@ -29,6 +29,7 @@ import {
 } from "../shared/rpc";
 import { type CanvasApi, type CanvasHandle, mountCanvas, type Translate } from "./canvas";
 import { pickZip } from "./files";
+import { canRunOnPhone, type MobileApi, MobileCanvas } from "./mobile";
 import { messages } from "./i18n";
 import { type Handoff, listenHandoff, takeHandoff } from "./open";
 import { startCanvas } from "./pills";
@@ -36,7 +37,7 @@ import { startDesign } from "./start";
 
 const tabStateSchema = z.object({ slug: z.string().nullable() });
 
-export function DesignPanel({ theme, workspaceId, params, tab }: PluginAgentPanelProps) {
+export function DesignPanel({ theme, layout, workspaceId, params, tab }: PluginAgentPanelProps) {
   const agentId = params.agentId;
   const paseo = usePaseo();
   const { t, locale } = useTranslation(messages);
@@ -64,6 +65,9 @@ export function DesignPanel({ theme, workspaceId, params, tab }: PluginAgentPane
   // The canvas mounts once per agent; it reads the latest functions through this ref.
   const latest = useRef({ calls, paseo, setTabState });
   latest.current = { calls, paseo, setTabState };
+
+  // Phones and phone-sized windows get one artboard at a time; the canvas needs room and a mouse.
+  const phone = Platform.OS !== "web" || layout.compact;
 
   const hostRef = useRef<View>(null);
   const handleRef = useRef<CanvasHandle | null>(null);
@@ -109,8 +113,22 @@ export function DesignPanel({ theme, workspaceId, params, tab }: PluginAgentPane
     [workspaceId, agentId],
   );
 
+  const mobileApi = useMemo<MobileApi>(
+    () => ({
+      listDesigns: api.listDesigns,
+      getDesign: api.getDesign,
+      getDesignVersion: api.getDesignVersion,
+      addComment: api.addComment,
+      updateComment: api.updateComment,
+      deleteComment: api.deleteComment,
+      markSent: api.markSent,
+      sendToAgent: api.sendToAgent,
+    }),
+    [api],
+  );
+
   useEffect(() => {
-    if (Platform.OS !== "web") return;
+    if (phone) return;
     const host = hostRef.current as unknown as HTMLElement | null;
     if (!host) return;
     // The home screen opened this panel for a design.
@@ -141,7 +159,7 @@ export function DesignPanel({ theme, workspaceId, params, tab }: PluginAgentPane
     };
     // Remount for another agent, workspace or language; theme and status are pushed below.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [api, locale]);
+  }, [api, locale, phone]);
 
   useEffect(() => {
     handleRef.current?.setTheme(theme.colors);
@@ -151,7 +169,24 @@ export function DesignPanel({ theme, workspaceId, params, tab }: PluginAgentPane
     handleRef.current?.setAgentStatus(status);
   }, [status, api, locale]);
 
-  if (Platform.OS !== "web") {
+  if (phone && canRunOnPhone) {
+    return (
+      <MobileCanvas
+        key={`${workspaceId}:${agentId}`}
+        api={mobileApi}
+        theme={theme}
+        agentBusy={status === "running" || status === "initializing"}
+        initialSlug={initialSlug.current}
+        takeHandoff={() => takeHandoff(agentId)}
+        listenHandoff={(listener) => listenHandoff(agentId, listener)}
+        onSlugChange={(slug) => {
+          initialSlug.current = slug;
+          latest.current.setTabState({ slug });
+        }}
+      />
+    );
+  }
+  if (phone) {
     return (
       <View style={{ flex: 1, padding: 24, backgroundColor: theme.colors.surface0 }}>
         <Text style={{ color: theme.colors.foregroundMuted }}>{t("nativeUnsupported")}</Text>

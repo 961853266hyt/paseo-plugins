@@ -3,7 +3,7 @@
   "openCanvas": "打开设计画布",
   "slashDescription": "在画布上开始一个设计，或打开画布",
   "slashHint": "要设计什么",
-  "nativeUnsupported": "设计画布只能在 Paseo 桌面版和 Web 版里使用。在那里打开这个工作区，就能查看设计和留评论。",
+  "nativeUnsupported": "把 Paseo 升级到 0.20 或更高版本，就能在手机上查看设计；也可以在桌面版或 Web 版里打开这个工作区。",
   "designPicker": "设计",
   "commentMode": "评论",
   "zoomOut": "缩小（⌘/Ctrl −）",

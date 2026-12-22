@@ -18,7 +18,7 @@
 
 ## 要求
 
-Paseo 0.14 或更高版本，daemon 和 app 都要；0.19 之前画布会以标签页打开，而不是在聊天旁边。画布在桌面版和 Web 版里运行，手机 app 只显示一条提示。
+Paseo 0.14 或更高版本，daemon 和 app 都要；0.19 之前画布会以标签页打开，而不是在聊天旁边。完整的画布在桌面版和 Web 版里运行。手机上（Paseo 0.20 或更高版本）一次显示一个画板，可以点着看原型、点元素留评论；更早的手机 app 只显示一条提示。
 
 agent 的设计工具（`design_create`、`design_list`、`design_read`、`design_resolve_comments`、`design_set_tweaks`）是通过 Paseo 自带的 agent 工具提供的，而 Paseo 0.15 默认关闭了这项功能。用下面的命令打开：
 
