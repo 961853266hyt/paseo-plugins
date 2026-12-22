@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-22
+
 ### Added
 
 - Added a phone view of the canvas on Paseo 0.20 and later: one artboard at a time, to click through a prototype, comment on its elements and send the comments to the agent; phone-sized browser windows use it too
@@ -121,6 +123,7 @@ First release.
 - Agents get `design_create`, `design_list`, `design_read` and `design_resolve_comments`.
 - Web and desktop app, Paseo 0.14 or later, in English or Simplified Chinese.
 
-[Unreleased]: https://github.com/961853266hyt/paseo-plugins/compare/design-canvas-v0.5.0...HEAD
+[Unreleased]: https://github.com/961853266hyt/paseo-plugins/compare/design-canvas-v0.6.0...HEAD
+[0.6.0]: https://github.com/961853266hyt/paseo-plugins/compare/design-canvas-v0.5.0...design-canvas-v0.6.0
 [0.5.0]: https://github.com/961853266hyt/paseo-plugins/compare/design-canvas-v0.4.2...design-canvas-v0.5.0
 [0.4.2]: https://github.com/961853266hyt/paseo-plugins/compare/design-canvas-v0.4.1...design-canvas-v0.4.2
