@@ -5,12 +5,13 @@ import type {
 } from "@getpaseo/plugin/server";
 import { randomUUID } from "node:crypto";
 import { setFlagsFromString } from "node:v8";
-import { generateSuggestion } from "./server/generate";
+import { generate } from "./server/backends";
 import {
   createSuggestionCoordinator,
   type RecentTimeline,
   type RowWriter,
 } from "./server/suggestions";
+import { draftRpc, generateRpc, statusRpc } from "./shared/rpc";
 import { type SuggestionSettings, suggestionSettings } from "./shared/settings";
 import { SUGGESTION_ROW_KIND, SUGGESTION_ROW_VERSION } from "./shared/suggestion-row";
 
@@ -31,7 +32,9 @@ function logError(message: string, error: unknown): void {
   console.error(`[prompt-suggestions] ${message}: ${detail}`);
 }
 
-function rowWriter(agentId: string, { paseo }: PluginHookContext): RowWriter {
+type Paseo = PluginHookContext["paseo"];
+
+function rowWriter(agentId: string, paseo: Paseo): RowWriter {
   return async (rowId, row) => {
     await paseo.agents.ref(agentId).timeline.append({
       type: "plugin",
@@ -43,12 +46,12 @@ function rowWriter(agentId: string, { paseo }: PluginHookContext): RowWriter {
   };
 }
 
-/** Timeline entries read after a turn: enough for the transcript's 6,000 characters. */
+/** Timeline entries read after a turn: enough for the transcript's character budget. */
 const RECENT_ENTRIES = 60;
 
 async function readRecentTimeline(
   agentId: string,
-  { paseo }: PluginHookContext,
+  paseo: Paseo,
 ): Promise<RecentTimeline> {
   const page = await paseo.agents
     .ref(agentId)
@@ -81,31 +84,65 @@ export default function contribute(server: PluginServerContext) {
     (error) => logError("Could not read settings", error),
   );
 
+  // Hooks and RPCs each get a client; a generation needs one to read the Paseo config.
+  let paseoClient: Paseo | null = null;
   const coordinator = createSuggestionCoordinator({
     settings: () => current,
-    generate: (request) => generateSuggestion(request),
+    generate: (request) => generate(paseoClient!, request),
     // Row ids must stay unique across plugin reloads: daemon memory keeps earlier rows.
     createRowId: () => `suggestion-${randomUUID()}`,
     log,
     logError,
   });
+  const use = (paseo: Paseo): Paseo => (paseoClient = paseo);
+
+  const invalidate = (agentId: string, paseo: Paseo) =>
+    coordinator.invalidate(agentId, rowWriter(agentId, use(paseo)));
+
+  server.handle(generateRpc, async ({ agentId }, { paseo }) => {
+    const found = await paseo.agents.ref(agentId).refresh();
+    const agent = found?.agent;
+    if (!agent) return { status: "none" as const, reason: "no-conversation" };
+    if (agent.status !== "idle") return { status: "none" as const, reason: "busy" };
+    return coordinator.requested(
+      {
+        agent: {
+          id: agent.id,
+          workspaceId: agent.workspaceId ?? null,
+          parentAgentId: agent.labels?.["paseo.parent-agent-id"] ?? null,
+          provider: agent.provider,
+          cwd: agent.cwd,
+          title: agent.title,
+          background: agent.background ?? false,
+          metadata: agent.metadata ?? {},
+        },
+        readTimeline: () => readRecentTimeline(agentId, paseo),
+      },
+      rowWriter(agentId, use(paseo)),
+    );
+  });
+  server.handle(draftRpc, async ({ agentId, drafting }, { paseo }) => {
+    await coordinator.draft(agentId, drafting, rowWriter(agentId, use(paseo)));
+    return {};
+  });
+  server.handle(statusRpc, async () => ({ lastRun: coordinator.lastRun() }));
 
   const removers = [
-    server.on("agent.turn_ended", ({ agent, turnId, outcome }, context) =>
-      coordinator.turnEnded(
-        { agent, turnId, outcome, readTimeline: () => readRecentTimeline(agent.id, context) },
-        rowWriter(agent.id, context),
+    server.addHook("agent.turn.after", async ({ agent, turnId, outcome }, context) => {
+      await coordinator.turnEnded(
+        { agent, turnId, outcome, readTimeline: () => readRecentTimeline(agent.id, context.paseo) },
+        rowWriter(agent.id, use(context.paseo)),
         context.signal,
-      ),
+      );
+    }),
+    server.addHook("agent.turn.before", async ({ agent }, context) =>
+      invalidate(agent.id, context.paseo),
     ),
-    server.on("agent.turn_started", (event, context) =>
-      coordinator.invalidate(event.agent.id, rowWriter(event.agent.id, context)),
+    server.addHook("agent.close.after", async ({ agent }, context) =>
+      invalidate(agent.id, context.paseo),
     ),
-    server.on("agent.closed", (event, context) =>
-      coordinator.invalidate(event.agent.id, rowWriter(event.agent.id, context)),
-    ),
-    server.on("agent.archived", (event, context) =>
-      coordinator.invalidate(event.agent.id, rowWriter(event.agent.id, context)),
+    server.addHook("agent.archive.after", async ({ agent }, context) =>
+      invalidate(agent.id, context.paseo),
     ),
   ];
 

@@ -14,6 +14,15 @@ const SHORT_REPLIES = new Set([
   "commit",
   "push",
   "deploy",
+  "sí",
+  "si",
+  "vale",
+  "continúa",
+  "continua",
+  "adelante",
+  "procede",
+  "commitea",
+  "despliega",
   "好",
   "好的",
   "可以",
@@ -29,6 +38,7 @@ const LEADING_LABEL =
 const WRAPPING_QUOTES = /^(["'`“”‘’「」『』])([\s\S]*)\1$|^“([\s\S]*)”$|^「([\s\S]*)」$/;
 
 const REJECTIONS: ReadonlyArray<readonly [string, (text: string, lower: string) => boolean]> = [
+  ["no-suggestion", (_, lower) => /^[(\[<]?(empty|no reply|nothing|none)[)\]>]?\.?$/.test(lower)],
   ["no-suggestion", (_, lower) => /^(none|nothing|n\/a|no suggestion|no reply|silence)\b/.test(lower)],
   ["no-suggestion", (text) => /^(无|没有|不需要|暂无)/.test(text)],
   ["multi-line", (text) => /\n/.test(text)],
@@ -39,12 +49,14 @@ const REJECTIONS: ReadonlyArray<readonly [string, (text: string, lower: string) 
   ["too-many-sentences", (text) => (text.match(SENTENCE_BREAK) ?? []).length > 1],
   ["agent-voice", (_, lower) => /^(i'll|i will|let me|here's|here is|i can|i've)\b/.test(lower)],
   ["agent-voice", (_, lower) => /^(sure|ok|okay)[,!]\s+i\b/.test(lower)],
+  ["agent-voice", (_, lower) => /^(voy a|déjame|puedo|aquí tienes|he )\b/.test(lower)],
   ["agent-voice", (text) => /^(我来|我会|我将|好的，我|下面我)/.test(text)],
   [
     "evaluative",
     (_, lower) =>
       /\b(thanks|thank you|looks good|sounds good|great|perfect|nice|awesome|well done)\b/.test(lower),
   ],
+  ["evaluative", (_, lower) => /\b(gracias|perfecto|genial|excelente|buen trabajo)\b/.test(lower)],
   ["evaluative", (text) => /(谢谢|感谢|很好|完美|不错|太棒)/.test(text)],
   ["label", (text) => /^\w+:\s/.test(text)],
 ];

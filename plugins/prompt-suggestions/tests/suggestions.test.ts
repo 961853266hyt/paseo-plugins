@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { GENERATION_TIMEOUT_MS } from "../server/generate";
-import type { SuggestionSettings } from "../shared/settings";
+import { type SuggestionSettings, suggestionSettings } from "../shared/settings";
 import type { SuggestionRow } from "../shared/suggestion-row";
 import {
   createSuggestionCoordinator,
@@ -46,6 +46,8 @@ function turnEnded(
       provider: "claude",
       cwd: "/repo",
       title: null,
+      background: false,
+      metadata: {},
     },
     turnId: "turn-2",
     outcome: { kind: "completed" },
@@ -67,7 +69,7 @@ async function flushPromises(): Promise<void> {
   for (let i = 0; i < 20; i++) await Promise.resolve();
 }
 
-const defaults: SuggestionSettings = { providers: [], model: "haiku" };
+const defaults: SuggestionSettings = suggestionSettings.schema.parse({});
 
 function coordinatorReplying(
   reply: string | null | Promise<string | null>,
@@ -163,18 +165,18 @@ describe("suggestion coordinator", () => {
 
   test("passes the transcript and the configured model to the generator", async () => {
     const { coordinator, requests } = coordinatorReplying("run the tests", {
-      providers: [],
+      ...defaults,
       model: "sonnet",
     });
     await coordinator.turnEnded(turnEnded(), recorder().write, live());
-    expect(requests[0]?.model).toBe("sonnet");
+    expect(requests[0]?.settings.model).toBe("sonnet");
     expect(requests[0]?.transcript).toContain("Want me to run the tests?");
   });
 
   test("suggests only for the configured providers", async () => {
     const { coordinator, signals } = coordinatorReplying("run the tests", {
+      ...defaults,
       providers: ["claude"],
-      model: "haiku",
     });
     const { write, writes } = recorder();
     const codex = turnEnded({ agent: { ...turnEnded().agent, id: "agent-2", provider: "codex" } });
@@ -197,7 +199,8 @@ describe("suggestion coordinator", () => {
     const { write, writes } = recorder();
     await coordinator.turnEnded(turnEnded(), write, live());
     expect(writes).toEqual([]);
-    expect(logs).toEqual(['No suggestion for agent agent-1: model replied "Looks good, thanks!"']);
+    // The rejected reply is not logged: it is derived from the conversation.
+    expect(logs).toEqual([expect.stringMatching(/^No usable reply for agent agent-1: claude\/haiku/)]);
   });
 
   test("logs a failed generation and still dismisses on the next turn", async () => {
@@ -369,13 +372,13 @@ describe("generation limit", () => {
     const queuedClaude = coordinator.turnEnded(endedFor("agent-4"), write, live());
     await flushPromises();
 
-    settings = { providers: ["claude"], model: "sonnet" };
+    settings = { ...defaults, providers: ["claude"], model: "sonnet" };
     runs[0]?.reply.resolve("run the tests");
     await queuedCodex;
     await flushPromises();
 
     // The Codex conversation is never sent; the queued Claude one runs on the new model.
-    expect(runs.map((run) => run.request.model)).toEqual(["haiku", "haiku", "sonnet"]);
+    expect(runs.map((run) => run.request.settings.model)).toEqual(["haiku", "haiku", "sonnet"]);
     expect(logs).toContain("No suggestion for agent agent-3: settings changed while it waited");
     for (const run of runs) run.reply.resolve("run the tests");
     await Promise.all([...busy, queuedClaude]);
@@ -418,5 +421,95 @@ describe("generation limit", () => {
 
     for (const run of runs) run.reply.resolve("run the tests");
     await Promise.all(pending);
+  });
+});
+
+describe("on demand, drafts and limits", () => {
+  const first: TimelineItem[] = conversation.slice(0, 2);
+
+  test("asking predicts from the first exchange, and asking again costs nothing", async () => {
+    const { coordinator, requests } = coordinatorReplying("run the tests");
+    const { write } = recorder();
+    const event = turnEnded({}, first);
+    await expect(coordinator.requested(event, write)).resolves.toEqual({ status: "suggested" });
+    await expect(coordinator.requested(event, write)).resolves.toEqual({ status: "suggested" });
+    expect(requests).toHaveLength(1);
+  });
+
+  test("manual mode predicts only when asked", async () => {
+    const { coordinator, requests } = coordinatorReplying("run the tests", {
+      ...defaults,
+      automatic: false,
+    });
+    const { write } = recorder();
+    await coordinator.turnEnded(turnEnded(), write, live());
+    expect(requests).toHaveLength(0);
+    await coordinator.requested(turnEnded(), write);
+    expect(requests).toHaveLength(1);
+  });
+
+  test("one turn reported twice pays for one prediction", async () => {
+    const { coordinator, requests } = coordinatorReplying("run the tests");
+    const { write } = recorder();
+    await coordinator.turnEnded(turnEnded(), write, live());
+    await coordinator.turnEnded(turnEnded(), write, live());
+    expect(requests).toHaveLength(1);
+  });
+
+  test("a draft in the composer dismisses the suggestion and blocks the next one", async () => {
+    const { coordinator, requests } = coordinatorReplying("run the tests");
+    const { write, writes } = recorder();
+    await coordinator.turnEnded(turnEnded(), write, live());
+    await coordinator.draft("agent-1", true, write);
+    expect(writes.at(-1)?.row).toEqual({ status: "dismissed" });
+    await coordinator.turnEnded(turnEnded({ turnId: "turn-3" }), write, live());
+    expect(requests).toHaveLength(1);
+  });
+
+  test("a helper agent never gets a suggestion of its own", async () => {
+    const { coordinator, requests } = coordinatorReplying("run the tests");
+    const { write } = recorder();
+    const agent = { ...turnEnded().agent, background: true };
+    await coordinator.turnEnded(turnEnded({ agent }), write, live());
+    expect(requests).toHaveLength(0);
+  });
+
+  test("subagents are left out unless the settings include them", async () => {
+    const agent = { ...turnEnded().agent, parentAgentId: "parent" };
+    const excluded = coordinatorReplying("run the tests");
+    await excluded.coordinator.turnEnded(turnEnded({ agent }), recorder().write, live());
+    expect(excluded.requests).toHaveLength(0);
+    const included = coordinatorReplying("run the tests", { ...defaults, includeSubagents: true });
+    await included.coordinator.turnEnded(turnEnded({ agent }), recorder().write, live());
+    expect(included.requests).toHaveLength(1);
+  });
+
+  test("stops at the hourly limit", async () => {
+    const { coordinator, requests } = coordinatorReplying("run the tests", {
+      ...defaults,
+      maxPerHour: 1,
+    });
+    const { write } = recorder();
+    await coordinator.turnEnded(turnEnded(), write, live());
+    await expect(
+      coordinator.turnEnded(turnEnded({ turnId: "turn-3" }), write, live()),
+    ).resolves.toEqual({ status: "none", reason: "rate-limited" });
+    expect(requests).toHaveLength(1);
+  });
+
+  test("simultaneous agents each get their own suggestion", async () => {
+    const { coordinator, requests } = coordinatorReplying("run the tests");
+    const { write, writes } = recorder();
+    await Promise.all(
+      ["a", "b", "c"].map((id) =>
+        coordinator.turnEnded(
+          turnEnded({ agent: { ...turnEnded().agent, id } }),
+          write,
+          live(),
+        ),
+      ),
+    );
+    expect(requests).toHaveLength(3);
+    expect(new Set(writes.map((entry) => entry.rowId)).size).toBe(3);
   });
 });

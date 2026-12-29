@@ -1,11 +1,11 @@
 {
   "id": "prompt-suggestions",
   "name": "Prompt suggestions",
-  "description": "Predicts your next prompt after each agent turn using the Claude Code CLI; Tab accepts it.",
+  "description": "Predicts your next prompt after each agent turn with the provider and model you choose; Tab accepts it.",
   "translations": {
     "zh-CN": {
       "name": "提示词建议",
-      "description": "每轮结束后用 Claude Code CLI 预测你的下一条消息，按 Tab 即可采用。"
+      "description": "每轮结束后用你选择的提供方和模型预测下一条消息，按 Tab 即可采用。"
     }
   },
   "media": [
@@ -13,6 +13,6 @@
     "assets/phone-card.png"
   ],
   "requirements": {
-    "paseo": ">=0.11.2"
+    "paseo": ">=0.21.5"
   }
 }
