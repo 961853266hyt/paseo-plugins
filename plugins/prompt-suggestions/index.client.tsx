@@ -1,5 +1,7 @@
 import type { PluginClientContext } from "@getpaseo/plugin/client";
 import { watchAgentActivity } from "./client/agent-activity";
+import { registerCommands } from "./client/commands";
+import { createComposerWatch } from "./client/composer-watch";
 import { label } from "./client/i18n";
 import { SuggestionSettingsScreen } from "./client/settings-screen";
 import { createSuggestionRow } from "./client/suggestion-row";
@@ -26,6 +28,8 @@ export default function contribute(client: PluginClientContext) {
     icon: "Sparkles",
     Component: SuggestionSettingsScreen,
   });
+  client.addChatFooterItem({ id: "composer-watch", Component: createComposerWatch(store) });
+  registerCommands(client, store);
   const stopBridge = startComposerBridge(store);
   const stopWatching = watchAgentActivity(client, store);
   return () => {
