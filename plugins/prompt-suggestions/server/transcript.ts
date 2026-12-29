@@ -1,6 +1,10 @@
-import type { PluginLifecycleEvents } from "@getpaseo/plugin/server";
+import type { PluginHookContext } from "@getpaseo/plugin/server";
+import { redact } from "./redact";
 
-export type TimelineItem = PluginLifecycleEvents["agent.turn_ended"]["timeline"][number];
+type AgentHandle = ReturnType<PluginHookContext["paseo"]["agents"]["ref"]>;
+export type TimelineItem = Awaited<
+  ReturnType<AgentHandle["timeline"]["refetch"]>
+>["entries"][number]["item"];
 
 const DEFAULT_BUDGET_CHARS = 6000;
 const MAX_ENTRY_CHARS = 1500;
@@ -23,8 +27,11 @@ export function buildTranscript(
   timeline: readonly TimelineItem[],
   budgetChars = DEFAULT_BUDGET_CHARS,
 ): string {
+  // One long message must not blow through a small budget.
+  const entryChars = Math.min(MAX_ENTRY_CHARS, Math.max(budgetChars, 2 * HEAD_CHARS));
   const lines = toEntries(timeline).map(
-    (entry) => `${entry.role}: ${clip(entry.text.trim(), MAX_ENTRY_CHARS)}`,
+    // Redacted before clipping, so a cut never leaves half a credential unrecognised.
+    (entry) => `${entry.role}: ${clip(redact(entry.text.trim()), entryChars)}`,
   );
   const kept: string[] = [];
   let used = 0;
