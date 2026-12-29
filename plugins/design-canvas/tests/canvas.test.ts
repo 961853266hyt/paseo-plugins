@@ -479,6 +479,52 @@ describe("design menu", () => {
     expect(menu.querySelector(".dc-menu-new .dc-menu-icon svg")).not.toBeNull();
   });
 
+  test("the search field filters designs by name or folder; Enter opens the first match", async () => {
+    const summary = (slug: string, title: string) => ({ slug, title, kind: "prototype" as const, artboards: 1, openComments: 0, error: null });
+    const api = fakeApi(design([]));
+    api.listDesigns = async () => ({
+      initialized: true,
+      designs: [summary("pricing", "Pricing"), summary("onboarding", "Sign up flow"), summary("settings", "Settings")],
+      version: "l3",
+    });
+    const getDesign = vi.spyOn(api, "getDesign");
+    const host = mount(api);
+    await settle();
+    (host.querySelector('[data-testid="design-canvas-picker"]') as HTMLButtonElement).click();
+    const menu = host.querySelector('[data-testid="design-canvas-menu"]') as HTMLElement;
+    const search = menu.querySelector('[data-testid="design-canvas-menu-search"]') as HTMLInputElement;
+    expect(document.activeElement).toBe(search);
+    const titles = () => [...menu.querySelectorAll(".dc-menu-item .dc-menu-title")].map((n) => n.textContent);
+    const type = (value: string) => {
+      search.value = value;
+      search.dispatchEvent(new Event("input", { bubbles: true }));
+    };
+    type("SET");
+    expect(titles()).toEqual(["Settings", "newDesign", "importDesign"]);
+    type("onboard");
+    expect(titles()).toEqual(["Sign up flow", "newDesign", "importDesign"]);
+    type("zzz");
+    expect(menu.querySelector(".dc-menu-none")?.textContent).toBe("noDesignsFound");
+    search.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+    expect(search.value).toBe("");
+    expect(titles()).toHaveLength(5);
+    type("sign");
+    search.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+    expect(host.querySelector('[data-testid="design-canvas-menu"]')).toBeNull();
+    await settle();
+    expect(getDesign).toHaveBeenLastCalledWith("onboarding");
+  });
+
+  test("Escape in an empty search field closes the menu", async () => {
+    const { host, menu } = await openMenu();
+    const search = menu.querySelector('[data-testid="design-canvas-menu-search"]') as HTMLInputElement;
+    search.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true }));
+    expect(document.activeElement?.closest(".dc-menu-item")?.getAttribute("data-design")).toBe("pricing");
+    search.focus();
+    search.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+    expect(host.querySelector('[data-testid="design-canvas-menu"]')).toBeNull();
+  });
+
   function pickFromMore(host: HTMLElement, menu: HTMLElement, index: number) {
     (menu.querySelector(".dc-more") as HTMLButtonElement).click();
     const rowMenu = host.querySelector('[data-testid="design-canvas-row-menu"]') as HTMLElement;

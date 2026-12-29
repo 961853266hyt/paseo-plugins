@@ -329,6 +329,9 @@ export function mountCanvas(options: CanvasOptions): CanvasHandle {
   /** The design whose name is being edited in the menu, and the one asking to be deleted. */
   let menuRenaming: string | null = null;
   let menuAsking: string | null = null;
+  /** The design menu's search field and the rows under it; typing only redraws the rows. */
+  let menuSearch: HTMLInputElement | null = null;
+  let menuList: HTMLDivElement | null = null;
   /** The actions of one design, opened from its row's ⋯ button. */
   let rowMenu: { slug: string; node: HTMLDivElement; anchor: HTMLElement } | null = null;
   let popover: { state: Popover; node: HTMLDivElement } | null = null;
@@ -1559,6 +1562,19 @@ export function mountCanvas(options: CanvasOptions): CanvasHandle {
     menu.dataset.testid = "design-canvas-menu";
     menu.addEventListener("pointerdown", (event) => event.stopPropagation());
     menu.addEventListener("keydown", menuKey);
+    const search = el("label", "dc-menu-search");
+    const glass = el("span", "dc-menu-icon");
+    glass.innerHTML = icon("search");
+    menuSearch = el("input", "dc-menu-search-field");
+    menuSearch.type = "search";
+    menuSearch.placeholder = t("searchDesigns");
+    menuSearch.setAttribute("aria-label", t("searchDesigns"));
+    menuSearch.dataset.testid = "design-canvas-menu-search";
+    menuSearch.addEventListener("input", () => renderMenu());
+    menuSearch.addEventListener("keydown", searchKey);
+    search.append(glass, menuSearch);
+    menuList = el("div", "dc-menu-list");
+    menu.append(search, menuList);
     root.append(menu);
     renderMenu();
     const at = picker.getBoundingClientRect();
@@ -1567,7 +1583,7 @@ export function mountCanvas(options: CanvasOptions): CanvasHandle {
     menu.style.top = `${at.bottom - box.top + 4}px`;
     picker.classList.add("dc-on");
     picker.setAttribute("aria-expanded", "true");
-    (menu.querySelector<HTMLElement>(".dc-current .dc-menu-pick") ?? menu.querySelector<HTMLElement>(".dc-menu-pick"))?.focus();
+    menuSearch.focus();
   }
 
   function closeMenu(): void {
@@ -1575,6 +1591,8 @@ export function mountCanvas(options: CanvasOptions): CanvasHandle {
     if (!menu) return;
     menu.remove();
     menu = null;
+    menuSearch = null;
+    menuList = null;
     menuRenaming = null;
     menuAsking = null;
     picker.classList.remove("dc-on");
@@ -1765,11 +1783,22 @@ export function mountCanvas(options: CanvasOptions): CanvasHandle {
     renderMenu();
   }
 
+  /** Designs whose name or folder holds the search text. */
+  function menuMatches(): DesignSummary[] {
+    const query = menuSearch?.value.trim().toLowerCase() ?? "";
+    const designs = list?.designs ?? [];
+    if (!query) return designs;
+    return designs.filter((summary) => titleOf(summary).toLowerCase().includes(query) || summary.slug.toLowerCase().includes(query));
+  }
+
   function renderMenu(): void {
-    if (!menu) return;
-    menu.innerHTML = "";
-    for (const summary of list?.designs ?? []) menu.append(menuRow(summary));
-    menu.append(el("div", "dc-menu-sep"));
+    if (!menu || !menuList) return;
+    const target = menuList;
+    target.innerHTML = "";
+    const matches = menuMatches();
+    for (const summary of matches) target.append(menuRow(summary));
+    if (!matches.length && list?.designs.length) target.append(el("div", "dc-menu-none", t("noDesignsFound")));
+    target.append(el("div", "dc-menu-sep"));
     const add = el("button", "dc-menu-pick dc-menu-new");
     add.type = "button";
     add.setAttribute("role", "menuitem");
@@ -1795,7 +1824,29 @@ export function mountCanvas(options: CanvasOptions): CanvasHandle {
     for (const action of [add, load]) {
       const row = el("div", "dc-menu-item");
       row.append(action);
-      menu.append(row);
+      target.append(row);
+    }
+  }
+
+  // Typing filters; ↓ moves into the rows, Enter opens the first match, Escape clears, then closes.
+  function searchKey(event: KeyboardEvent): void {
+    const field = event.currentTarget as HTMLInputElement;
+    const first = menuList?.querySelector<HTMLElement>(".dc-menu-pick");
+    if (event.key === "ArrowDown") {
+      event.preventDefault();
+      first?.focus();
+    } else if (event.key === "Enter") {
+      event.preventDefault();
+      const match = menuMatches()[0];
+      if (match) {
+        closeMenu();
+        void selectDesign(match.slug);
+      }
+    } else if (event.key === "Escape" && field.value) {
+      event.preventDefault();
+      event.stopPropagation();
+      field.value = "";
+      renderMenu();
     }
   }
 
@@ -1849,10 +1900,13 @@ export function mountCanvas(options: CanvasOptions): CanvasHandle {
   function menuKey(event: KeyboardEvent): void {
     if (!menu) return;
     event.stopPropagation();
-    if (event.target instanceof win!.HTMLInputElement) return;
+    if (event.target instanceof win!.HTMLInputElement && !(event.target === menuSearch && event.key === "Escape")) return;
     const items = [...menu.querySelectorAll<HTMLElement>(".dc-menu-pick")];
     const at = items.indexOf(doc.activeElement as HTMLElement);
-    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+    if (event.key === "ArrowUp" && at === 0 && menuSearch) {
+      event.preventDefault();
+      menuSearch.focus();
+    } else if (event.key === "ArrowDown" || event.key === "ArrowUp") {
       event.preventDefault();
       items[(at + (event.key === "ArrowDown" ? 1 : items.length - 1)) % items.length]?.focus();
     } else if (event.key === "F2" && at >= 0) {

@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Added
+
+- Added a search field to the design menu: type to filter designs by name, Enter opens the first match
+
 ## [0.6.0] - 2026-12-22
 
 ### Added

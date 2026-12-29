@@ -90,6 +90,8 @@
   "moreActions": "更多",
   "exportDesign": "导出",
   "designExported": "已导出 {{file}}",
+  "searchDesigns": "搜索设计",
+  "noDesignsFound": "没有匹配的设计",
   "importDesign": "导入设计…",
   "designImported": "已导入“{{title}}”",
   "designImportedKept": "已导入“{{title}}”。{{files}} 和这个工作区已有的不一样，保留了工作区原来的。",

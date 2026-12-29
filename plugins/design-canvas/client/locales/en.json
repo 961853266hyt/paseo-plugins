@@ -90,6 +90,8 @@
   "moreActions": "More",
   "exportDesign": "Export",
   "designExported": "Exported {{file}}",
+  "searchDesigns": "Search designs",
+  "noDesignsFound": "No matching designs",
   "importDesign": "Import design…",
   "designImported": "Imported “{{title}}”",
   "designImportedKept": "Imported “{{title}}”. Kept this workspace's own {{files}}, which differ from the design's copy.",
