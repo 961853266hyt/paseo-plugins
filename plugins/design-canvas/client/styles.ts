@@ -89,6 +89,12 @@ export const CANVAS_CSS = `
 .dc-btn.dc-mini:hover:not(:disabled) { background: color-mix(in srgb, var(--dc-fg) 8%, transparent); color: var(--dc-fg); }
 .dc-btn.dc-mini-danger { background: var(--dc-danger); color: #fff; font-weight: 600; }
 .dc-btn.dc-mini-danger:hover:not(:disabled) { background: var(--dc-danger); color: #fff; filter: brightness(1.08); }
+.dc-menu-search { position: sticky; top: -4px; z-index: 1; display: flex; align-items: center; gap: 8px; height: 36px; margin: -4px -4px 4px; padding: 0 12px;
+  background: var(--dc-surface); border-bottom: 1px solid var(--dc-border); cursor: text; }
+.dc-menu-search-field { flex: 1; min-width: 0; height: 100%; padding: 0; border: 0; background: transparent; color: var(--dc-fg); font: inherit; outline: none; }
+.dc-menu-search-field::placeholder { color: var(--dc-muted); }
+.dc-menu-search-field::-webkit-search-cancel-button { display: none; }
+.dc-menu-none { height: 32px; display: flex; align-items: center; padding: 0 8px 0 32px; color: var(--dc-muted); }
 .dc-menu-sep { height: 1px; margin: 4px 8px; background: var(--dc-border); }
 .dc-menu-new { color: var(--dc-fg); }
 .dc-btn.dc-danger { background: var(--dc-danger); color: #fff; }

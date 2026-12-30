@@ -1,10 +1,18 @@
 # Changelog
 
-## 0.4.0
+## [Unreleased]
 
-- New setting, Ignore trailing lines: a regular expression for lines at the end of the agent's
-  replies to leave out of the prediction. An agent that ends every reply with a fixed status footer
-  otherwise gets no suggestions, because the model reads the footer as the conversation being over.
+### Added
+
+- Added an "Ignore trailing lines" setting: a regular expression for lines at the end of agent replies to leave out of the prediction, for agents that end every reply with a fixed status footer
+
+### Changed
+
+- Changed the required Claude Code CLI to 2.1.47 or later; older versions fail every prediction.
+
+### Fixed
+
+- Fixed predictions spending hundreds of thinking tokens on recent Haiku models ([#15](https://github.com/961853266hyt/paseo-plugins/pull/15), thanks [@chienandalu](https://github.com/chienandalu))
 
 ## 0.3.0
 
@@ -56,3 +64,5 @@ First release.
 - iOS, Android and phone-sized web: shows a card below the last reply with Send and Copy.
 - The suggestion disappears when the agent's next turn starts, or when it is closed or archived.
 - Logs every outcome, including the model's reply when no suggestion is shown, to the plugin log.
+
+[Unreleased]: https://github.com/961853266hyt/paseo-plugins/compare/prompt-suggestions-v0.3.0...HEAD

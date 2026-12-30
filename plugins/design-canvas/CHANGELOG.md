@@ -2,6 +2,24 @@
 
 ## [Unreleased]
 
+### Added
+
+- Added a search field to the design menu: type to filter designs by name, Enter opens the first match
+
+## [0.6.0] - 2026-12-22
+
+### Added
+
+- Added a phone view of the canvas on Paseo 0.20 and later: one artboard at a time, to click through a prototype, comment on its elements and send the comments to the agent; phone-sized browser windows use it too
+
+### Changed
+
+- Changed the canvas to open beside the agent's chat instead of in a tab behind it, on Paseo 0.19 and later; a canvas tab you moved stays where you put it ([#9](https://github.com/961853266hyt/paseo-plugins/issues/9))
+
+### Fixed
+
+- Fixed the Design pill making every client watch all agents, which sent each agent change to the app an extra time; on Paseo 0.20 and later it checks only the agent tabs on screen ([#12](https://github.com/961853266hyt/paseo-plugins/issues/12), thanks [@godigi](https://github.com/godigi))
+
 ## [0.5.0] - 2026-11-30
 
 ### Added
@@ -109,6 +127,7 @@ First release.
 - Agents get `design_create`, `design_list`, `design_read` and `design_resolve_comments`.
 - Web and desktop app, Paseo 0.14 or later, in English or Simplified Chinese.
 
-[Unreleased]: https://github.com/961853266hyt/paseo-plugins/compare/design-canvas-v0.5.0...HEAD
+[Unreleased]: https://github.com/961853266hyt/paseo-plugins/compare/design-canvas-v0.6.0...HEAD
+[0.6.0]: https://github.com/961853266hyt/paseo-plugins/compare/design-canvas-v0.5.0...design-canvas-v0.6.0
 [0.5.0]: https://github.com/961853266hyt/paseo-plugins/compare/design-canvas-v0.4.2...design-canvas-v0.5.0
 [0.4.2]: https://github.com/961853266hyt/paseo-plugins/compare/design-canvas-v0.4.1...design-canvas-v0.4.2
