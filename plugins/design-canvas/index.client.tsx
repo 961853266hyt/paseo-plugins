@@ -4,8 +4,8 @@ import { label } from "./client/i18n";
 import { PLUGIN_ICON_SVG } from "./client/icons";
 import { DesignPanel } from "./client/panel";
 import { HOME_SCREEN_ID, homeScreen, HomeSidebarItem } from "./client/home";
-import { PANEL_ID } from "./client/open";
-import { contributeDesignPills } from "./client/pills";
+import { PANEL_ID, showCanvas } from "./client/open";
+import { contributeDesignPills, startCanvas } from "./client/pills";
 import { startDesign } from "./client/start";
 
 export default function contribute(client: PluginClientContext) {
@@ -26,13 +26,13 @@ export default function contribute(client: PluginClientContext) {
       description: label("slashDescription"),
       argumentHint: label("slashHint"),
       context: "agent",
-      async onSubmit({ args, agent, workspace, paseo, rpc, openPanel }) {
-        openPanel(PANEL_ID);
+      async onSubmit({ args, agent, workspace, paseo, rpc }) {
+        showCanvas(client, workspace.id, agent.id);
         const brief = args.trim();
         if (!brief) return;
         await startDesign({
           paseo,
-          initCanvas: () => rpc(initCanvas, { workspaceId: workspace.id }),
+          initCanvas: () => startCanvas(workspace.id, () => rpc(initCanvas, { workspaceId: workspace.id })),
           agentId: agent.id,
           brief,
         });
@@ -44,7 +44,7 @@ export default function contribute(client: PluginClientContext) {
       icon: { svg: PLUGIN_ICON_SVG },
       keywords: ["design", "canvas", "prototype", "mockup", "设计", "画布"],
       context: "agent",
-      onSelect: ({ openPanel }) => openPanel(PANEL_ID),
+      onSelect: ({ workspace, agent }) => showCanvas(client, workspace.id, agent.id),
     }),
     client.addCommandCenterItem({
       id: "open-home",

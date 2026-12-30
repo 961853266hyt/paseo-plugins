@@ -24,6 +24,7 @@ describe("buildClaudeArgs", () => {
       env: { CLAUDE_CODE_DISABLE_CLAUDE_MDS: "1" },
     });
     expect(args[args.indexOf("--output-format") + 1]).toBe("json");
+    expect(args[args.indexOf("--effort") + 1]).toBe("low");
   });
 });
 

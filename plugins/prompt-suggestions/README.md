@@ -31,7 +31,7 @@ Update it later with `paseo plugin update prompt-suggestions`. Plugins are trust
 
 ## Requirements
 
-Requires Paseo 0.11.2 or later and the Claude Code CLI (`claude`) installed and signed in on the daemon host. Every prediction runs on Claude Haiku through that CLI by default, whichever agent you are talking to.
+Requires Paseo 0.11.2 or later and the Claude Code CLI (`claude`) 2.1.47 or later installed and signed in on the daemon host. Every prediction runs on Claude Haiku through that CLI by default, whichever agent you are talking to.
 
 On Paseo 0.13 or later the plugin shows its text in the app's language, English or Simplified Chinese; earlier versions show English.
 

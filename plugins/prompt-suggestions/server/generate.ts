@@ -116,6 +116,9 @@ export function buildClaudeArgs(model: string): string[] {
     "--no-session-persistence",
     "--output-format",
     "json",
+    // Without it Haiku spends hundreds of thinking tokens on a ten-word reply.
+    "--effort",
+    "low",
   ];
 }
 
