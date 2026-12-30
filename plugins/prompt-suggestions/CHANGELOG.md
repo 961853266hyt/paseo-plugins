@@ -2,9 +2,13 @@
 
 ## [Unreleased]
 
+### Changed
+
+- Changed the required Claude Code CLI to 2.1.47 or later; older versions fail every prediction.
+
 ### Fixed
 
-- Fixed predictions spending hundreds of thinking tokens on recent Haiku models.
+- Fixed predictions spending hundreds of thinking tokens on recent Haiku models ([#15](https://github.com/961853266hyt/paseo-plugins/pull/15), thanks [@chienandalu](https://github.com/chienandalu))
 
 ## 0.3.0
 
