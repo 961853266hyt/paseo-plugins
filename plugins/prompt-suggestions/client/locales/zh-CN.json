@@ -26,6 +26,9 @@
     "modelHint": "“最新”会跟随各系列的最新模型。Haiku 最快；更大的模型预测更慢，也会消耗更多 Claude 用量。",
     "latestHaiku": "最新 Haiku",
     "latestSonnet": "最新 Sonnet",
-    "latestOpus": "最新 Opus"
+    "latestOpus": "最新 Opus",
+    "ignoreTrailingLines": "忽略末尾行",
+    "ignoreTrailingLinesHint": "正则表达式，不区分大小写。代理回复末尾与之匹配的行（例如固定的状态尾注）不会用于预测。留空则保留所有行。",
+    "invalidPattern": "不是有效的正则表达式"
   }
 }

@@ -41,6 +41,7 @@ In Settings → Plugins, open the ⋯ menu of Prompt suggestions and choose Sett
 
 - **Suggest for**: All agents, the default, or Claude agents only. Choose Claude agents only to keep conversations with Codex, OpenCode and other agents from being sent to Anthropic.
 - **Model**: Latest Haiku (the default), Latest Sonnet or Latest Opus, which follow the newest model of each family, or a specific Claude model from the list Paseo offers for Claude agents. Larger models predict more slowly and use more of your Claude usage.
+- **Ignore trailing lines**: empty by default. A regular expression, matched without case, for lines at the end of the agent's replies to leave out of the prediction. Some agents end every reply with a fixed status footer such as `Status: done`, which the model reads as the conversation being over, so it suggests nothing; `^Status: \w+$` keeps that footer out.
 
 A change is saved as soon as you choose it and applies from the next prediction, without reloading the plugin.
 

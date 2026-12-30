@@ -67,7 +67,7 @@ async function flushPromises(): Promise<void> {
   for (let i = 0; i < 20; i++) await Promise.resolve();
 }
 
-const defaults: SuggestionSettings = { providers: [], model: "haiku" };
+const defaults: SuggestionSettings = { providers: [], model: "haiku", ignoreTrailingLines: "" };
 
 function coordinatorReplying(
   reply: string | null | Promise<string | null>,
@@ -165,16 +165,28 @@ describe("suggestion coordinator", () => {
     const { coordinator, requests } = coordinatorReplying("run the tests", {
       providers: [],
       model: "sonnet",
+      ignoreTrailingLines: "",
     });
     await coordinator.turnEnded(turnEnded(), recorder().write, live());
     expect(requests[0]?.model).toBe("sonnet");
     expect(requests[0]?.transcript).toContain("Want me to run the tests?");
   });
 
+  test("leaves the ignored trailing lines out of the transcript", async () => {
+    const { coordinator, requests } = coordinatorReplying("run the tests", {
+      providers: [],
+      model: "haiku",
+      ignoreTrailingLines: "run the tests\\?$",
+    });
+    await coordinator.turnEnded(turnEnded(), recorder().write, live());
+    expect(requests[0]?.transcript).not.toContain("Want me to run the tests?");
+  });
+
   test("suggests only for the configured providers", async () => {
     const { coordinator, signals } = coordinatorReplying("run the tests", {
       providers: ["claude"],
       model: "haiku",
+      ignoreTrailingLines: "",
     });
     const { write, writes } = recorder();
     const codex = turnEnded({ agent: { ...turnEnded().agent, id: "agent-2", provider: "codex" } });
@@ -369,7 +381,7 @@ describe("generation limit", () => {
     const queuedClaude = coordinator.turnEnded(endedFor("agent-4"), write, live());
     await flushPromises();
 
-    settings = { providers: ["claude"], model: "sonnet" };
+    settings = { providers: ["claude"], model: "sonnet", ignoreTrailingLines: "" };
     runs[0]?.reply.resolve("run the tests");
     await queuedCodex;
     await flushPromises();

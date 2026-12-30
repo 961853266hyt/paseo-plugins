@@ -22,8 +22,9 @@ export function countUserMessages(timeline: readonly TimelineItem[]): number {
 export function buildTranscript(
   timeline: readonly TimelineItem[],
   budgetChars = DEFAULT_BUDGET_CHARS,
+  ignoreTrailing: RegExp | null = null,
 ): string {
-  const lines = toEntries(timeline).map(
+  const lines = toEntries(timeline, ignoreTrailing).map(
     (entry) => `${entry.role}: ${clip(entry.text.trim(), MAX_ENTRY_CHARS)}`,
   );
   const kept: string[] = [];
@@ -37,7 +38,7 @@ export function buildTranscript(
   return kept.join("\n");
 }
 
-function toEntries(timeline: readonly TimelineItem[]): Entry[] {
+function toEntries(timeline: readonly TimelineItem[], ignoreTrailing: RegExp | null): Entry[] {
   const entries: Entry[] = [];
   for (const item of timeline) {
     const entry = toEntry(item);
@@ -49,7 +50,23 @@ function toEntries(timeline: readonly TimelineItem[]): Entry[] {
     }
     entries.push(entry);
   }
+  if (ignoreTrailing) {
+    for (const entry of entries) {
+      if (entry.role === "Assistant") entry.text = dropTrailingLines(entry.text, ignoreTrailing);
+    }
+  }
   return entries.filter((entry) => entry.text.trim().length > 0);
+}
+
+/**
+ * Drops the lines at the end of a reply that match `pattern`, with the blank lines among them.
+ * A fixed footer such as "Status: done" otherwise reads to the model as "nothing comes next".
+ */
+export function dropTrailingLines(text: string, pattern: RegExp): string {
+  const lines = text.split("\n");
+  let end = lines.length;
+  while (end > 0 && (lines[end - 1]!.trim() === "" || pattern.test(lines[end - 1]!.trim()))) end -= 1;
+  return end === lines.length ? text : lines.slice(0, end).join("\n");
 }
 
 function toEntry(item: TimelineItem): Entry | null {

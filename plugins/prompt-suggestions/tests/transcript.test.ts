@@ -49,3 +49,29 @@ describe("buildTranscript", () => {
 test("countUserMessages counts only user messages", () => {
   expect(countUserMessages(conversation)).toBe(1);
 });
+
+describe("ignoring trailing lines", () => {
+  const footer: TimelineItem[] = [
+    { type: "user_message", text: "add days" },
+    { type: "assistant_message", text: "Done, P2D gives 172800.\n\nStatus: done\nNext: none" },
+  ];
+
+  test("keeps every line by default", () => {
+    expect(buildTranscript(footer)).toContain("Status: done");
+  });
+
+  test("drops matching lines at the end of a reply, but not earlier ones", () => {
+    const pattern = /^(status|next): /i;
+    const withEarlier: TimelineItem[] = [
+      { type: "assistant_message", text: "Status: halfway\nstill going" },
+      ...footer,
+    ];
+    expect(buildTranscript(withEarlier, undefined, pattern)).toBe(
+      [
+        "Assistant: Status: halfway\nstill going",
+        "User: add days",
+        "Assistant: Done, P2D gives 172800.",
+      ].join("\n"),
+    );
+  });
+});

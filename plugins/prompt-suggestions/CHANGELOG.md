@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Added
+
+- Added an "Ignore trailing lines" setting: a regular expression for lines at the end of agent replies to leave out of the prediction, for agents that end every reply with a fixed status footer
+
 ### Changed
 
 - Changed the required Claude Code CLI to 2.1.47 or later; older versions fail every prediction.

@@ -26,6 +26,9 @@
     "modelHint": "Latest follows the newest model of each family. Haiku is the fastest; larger models predict more slowly and use more of your Claude usage.",
     "latestHaiku": "Latest Haiku",
     "latestSonnet": "Latest Sonnet",
-    "latestOpus": "Latest Opus"
+    "latestOpus": "Latest Opus",
+    "ignoreTrailingLines": "Ignore trailing lines",
+    "ignoreTrailingLinesHint": "A regular expression, matched without case. Lines at the end of the agent's replies that match it, such as a fixed status footer, are left out of the prediction. Empty keeps every line.",
+    "invalidPattern": "Not a valid regular expression"
   }
 }
