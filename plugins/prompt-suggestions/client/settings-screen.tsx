@@ -15,6 +15,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Text } from "react-native";
 import { suggestionSettings } from "../shared/settings";
 import { type TextKey, useText } from "./i18n";
+import { createSettingsSaver } from "./settings-saver";
 
 type ReadySettings = Extract<SettingsState<typeof suggestionSettings.schema>, { status: "ready" }>;
 
@@ -29,8 +30,6 @@ interface TextOption {
 }
 
 const EVERY_AGENT = "every";
-/** Typing pauses this long before the profile directory is saved, so a half-typed path is not. */
-const SAVE_DELAY_MS = 600;
 
 // Other values are provider IDs; every agent is stored as an empty list.
 const agentOptions: TextOption[] = [
@@ -110,35 +109,22 @@ function SettingsForm({ settings, style }: { settings: ReadySettings; style: { c
     () => agentOptions.map((option) => ({ ...option, label: t(option.label) })),
     [t],
   );
+  const latest = useRef(settings);
+  useEffect(() => {
+    latest.current = settings;
+  }, [settings]);
+  const [saver] = useState(() =>
+    createSettingsSaver({
+      current: () => latest.current.values,
+      save: (values) => void latest.current.save(values, latest.current.revision),
+    }),
+  );
+  useEffect(() => saver.flush, [saver]);
   const changeAgents = useCallback(
-    (agents: string) => {
-      const providers = agents === EVERY_AGENT ? [] : [agents];
-      void settings.save({ ...settings.values, providers }, settings.revision);
-    },
-    [settings],
+    (agents: string) => saver.choose({ providers: agents === EVERY_AGENT ? [] : [agents] }),
+    [saver],
   );
-  const changeModel = useCallback(
-    (model: string) => {
-      void settings.save({ ...settings.values, model }, settings.revision);
-    },
-    [settings],
-  );
-  const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  useEffect(
-    () => () => {
-      if (saveTimer.current) clearTimeout(saveTimer.current);
-    },
-    [],
-  );
-  const changeConfigDir = useCallback(
-    (text: string) => {
-      if (saveTimer.current) clearTimeout(saveTimer.current);
-      saveTimer.current = setTimeout(() => {
-        void settings.save({ ...settings.values, claudeConfigDir: text.trim() }, settings.revision);
-      }, SAVE_DELAY_MS);
-    },
-    [settings],
-  );
+  const changeModel = useCallback((model: string) => saver.choose({ model }), [saver]);
   const { providers, model, claudeConfigDir } = settings.values;
   return (
     <SettingsSection title={t("settings.section")}>
@@ -166,7 +152,7 @@ function SettingsForm({ settings, style }: { settings: ReadySettings; style: { c
           initialValue={claudeConfigDir}
           placeholder="/Users/you/.claude-work"
           disabled={settings.saving}
-          onChangeText={changeConfigDir}
+          onChangeText={saver.typeConfigDir}
         />
       </SettingsCard>
       {settings.saveError ? (
