@@ -11,11 +11,10 @@ import {
   SettingsSection,
   SettingsSelect,
 } from "@getpaseo/plugin/client/ui";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { Text } from "react-native";
 import { suggestionSettings } from "../shared/settings";
 import { type TextKey, useText } from "./i18n";
-import { createSettingsSaver } from "./settings-saver";
 
 type ReadySettings = Extract<SettingsState<typeof suggestionSettings.schema>, { status: "ready" }>;
 
@@ -109,23 +108,27 @@ function SettingsForm({ settings, style }: { settings: ReadySettings; style: { c
     () => agentOptions.map((option) => ({ ...option, label: t(option.label) })),
     [t],
   );
-  const latest = useRef(settings);
-  useEffect(() => {
-    latest.current = settings;
-  }, [settings]);
-  const [saver] = useState(() =>
-    createSettingsSaver({
-      current: () => latest.current.values,
-      save: (values) => void latest.current.save(values, latest.current.revision),
-    }),
-  );
-  useEffect(() => saver.flush, [saver]);
   const changeAgents = useCallback(
-    (agents: string) => saver.choose({ providers: agents === EVERY_AGENT ? [] : [agents] }),
-    [saver],
+    (agents: string) => {
+      const providers = agents === EVERY_AGENT ? [] : [agents];
+      void settings.save({ ...settings.values, providers }, settings.revision);
+    },
+    [settings],
   );
-  const changeModel = useCallback((model: string) => saver.choose({ model }), [saver]);
+  const changeModel = useCallback(
+    (model: string) => {
+      void settings.save({ ...settings.values, model }, settings.revision);
+    },
+    [settings],
+  );
   const { providers, model, claudeConfigDir } = settings.values;
+  // Null until the field is edited, so a directory saved elsewhere is not overwritten.
+  const [typedDir, setTypedDir] = useState<string | null>(null);
+  const saveConfigDir = useCallback(async () => {
+    if (typedDir === null) return;
+    const values = { ...settings.values, claudeConfigDir: typedDir.trim() };
+    if (await settings.save(values, settings.revision)) setTypedDir(null);
+  }, [settings, typedDir]);
   return (
     <SettingsSection title={t("settings.section")}>
       <SettingsCard>
@@ -152,7 +155,13 @@ function SettingsForm({ settings, style }: { settings: ReadySettings; style: { c
           initialValue={claudeConfigDir}
           placeholder="/Users/you/.claude-work"
           disabled={settings.saving}
-          onChangeText={saver.typeConfigDir}
+          onChangeText={setTypedDir}
+        />
+        <SettingsAction
+          label={t("settings.claudeConfigDirChanges")}
+          actionLabel={t("settings.save")}
+          disabled={settings.saving || typedDir === null || typedDir.trim() === claudeConfigDir}
+          onPress={saveConfigDir}
         />
       </SettingsCard>
       {settings.saveError ? (

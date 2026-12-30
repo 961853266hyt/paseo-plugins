@@ -28,6 +28,8 @@
     "latestSonnet": "最新 Sonnet",
     "latestOpus": "最新 Opus",
     "claudeConfigDir": "Claude 配置目录",
-    "claudeConfigDirHint": "可选。用作预测时的 CLAUDE_CONFIG_DIR 的绝对路径，适用于默认 Claude 配置未登录的主机。留空则使用守护进程的配置。"
+    "claudeConfigDirHint": "可选。用作预测时的 CLAUDE_CONFIG_DIR 的绝对路径，适用于默认 Claude 配置未登录的主机。留空则使用守护进程的配置。",
+    "claudeConfigDirChanges": "配置目录更改",
+    "save": "保存"
   }
 }
