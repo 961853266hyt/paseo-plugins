@@ -1,9 +1,16 @@
 import { describe, expect, test } from "vitest";
-import { suggestionSettings, suggestsFor } from "../shared/settings";
+import { skipReason, suggestionSettings } from "../shared/settings";
 
 describe("suggestion settings", () => {
   test("default to every provider and Haiku, as before settings existed", () => {
-    expect(suggestionSettings.schema.parse({})).toEqual({ providers: [], model: "haiku" });
+    expect(suggestionSettings.schema.parse({})).toMatchObject({
+      providers: [],
+      model: "haiku",
+      generator: "claude",
+      mode: "auto",
+      automatic: true,
+      helperAgents: false,
+    });
   });
 
   test("reject a model that would read as a flag or split into two arguments", () => {
@@ -14,9 +21,30 @@ describe("suggestion settings", () => {
     );
   });
 
+  const skip = (values: object, provider = "opencode", cwd = "/work/repo") =>
+    skipReason(suggestionSettings.schema.parse(values), { provider, cwd });
+
   test("suggest for every provider when none is listed", () => {
-    expect(suggestsFor({ providers: [], model: "haiku" }, "opencode")).toBe(true);
-    expect(suggestsFor({ providers: ["claude"], model: "haiku" }, "claude")).toBe(true);
-    expect(suggestsFor({ providers: ["claude"], model: "haiku" }, "codex")).toBe(false);
+    expect(skip({})).toBeNull();
+    expect(skip({ providers: ["claude"] }, "claude")).toBeNull();
+    expect(skip({ providers: ["claude"] }, "codex")).toBe("provider-excluded");
+    expect(skip({ excludedProviders: ["codex"] }, "codex")).toBe("provider-excluded");
+  });
+
+  test("leave out excluded directories and what is under them, not their namesakes", () => {
+    expect(skip({ excludedPaths: ["/work/repo/"] })).toBe("path-excluded");
+    expect(skip({ excludedPaths: ["/work"] })).toBe("path-excluded");
+    expect(skip({ excludedPaths: ["/work/rep"] })).toBeNull();
+  });
+
+  test("keep a conversation on its own provider when asked to", () => {
+    expect(skip({ sameProviderOnly: true }, "codex")).toBe("cross-provider");
+    expect(skip({ sameProviderOnly: true }, "claude")).toBeNull();
+  });
+
+  test("suggest nothing when off, or native only while no provider exposes its own", () => {
+    expect(skip({ mode: "off" })).toBe("disabled");
+    expect(skip({ mode: "native" }, "claude")).toBe("native-unavailable");
+    expect(skip({ mode: "custom" })).toBeNull();
   });
 });

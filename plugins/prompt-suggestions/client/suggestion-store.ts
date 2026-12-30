@@ -37,6 +37,9 @@ export interface SuggestionStore {
   retire(agentId: string, at: number): void;
   remove(agentId: string): void;
   setComposerState(agentId: string, composer: ComposerState): void;
+  /** Why the last suggestion the user asked for did not come, until it is cleared. */
+  notice(agentId: string): string | undefined;
+  setNotice(agentId: string, reason: string | null): void;
   /** Phone-sized layout: the composer placeholder stays the app's own and Tab is left alone. */
   isCompact(): boolean;
   setCompact(compact: boolean): void;
@@ -46,6 +49,7 @@ export interface SuggestionStore {
 export function createSuggestionStore(): SuggestionStore {
   const suggestions = new Map<string, SuggestionEntry>();
   const listeners = new Set<() => void>();
+  const notices = new Map<string, string>();
   let compact = false;
 
   function publish(): void {
@@ -75,6 +79,13 @@ export function createSuggestionStore(): SuggestionStore {
       const current = suggestions.get(agentId);
       if (!current || current.composer === composer) return;
       suggestions.set(agentId, { ...current, composer });
+      publish();
+    },
+    notice: (agentId) => notices.get(agentId),
+    setNotice(agentId, reason) {
+      if (reason === null) {
+        if (!notices.delete(agentId)) return;
+      } else notices.set(agentId, reason);
       publish();
     },
     isCompact: () => compact,
