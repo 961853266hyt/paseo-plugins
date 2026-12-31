@@ -8,10 +8,11 @@ import {
   SettingsAction,
   SettingsCard,
   SettingsInput,
+  type SettingsInputHandle,
   SettingsSection,
   SettingsSelect,
 } from "@getpaseo/plugin/client/ui";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Text } from "react-native";
 import { suggestionSettings } from "../shared/settings";
 import { type TextKey, useText } from "./i18n";
@@ -122,8 +123,17 @@ function SettingsForm({ settings, style }: { settings: ReadySettings; style: { c
     [settings],
   );
   const { providers, model, claudeConfigDir } = settings.values;
-  // Null until the field is edited, so a directory saved elsewhere is not overwritten.
+  // Null while the field shows the saved directory; otherwise the text not saved yet.
   const [typedDir, setTypedDir] = useState<string | null>(null);
+  const dirInput = useRef<SettingsInputHandle>(null);
+  // The input reads initialValue once, so a directory saved from another client is put in here.
+  useEffect(() => {
+    if (typedDir === null) dirInput.current?.replaceText(claudeConfigDir);
+  }, [claudeConfigDir, typedDir]);
+  const changeConfigDir = useCallback(
+    (text: string) => setTypedDir(text === claudeConfigDir ? null : text),
+    [claudeConfigDir],
+  );
   const saveConfigDir = useCallback(async () => {
     if (typedDir === null) return;
     const values = { ...settings.values, claudeConfigDir: typedDir.trim() };
@@ -155,7 +165,8 @@ function SettingsForm({ settings, style }: { settings: ReadySettings; style: { c
           initialValue={claudeConfigDir}
           placeholder="/Users/you/.claude-work"
           disabled={settings.saving}
-          onChangeText={setTypedDir}
+          onChangeText={changeConfigDir}
+          ref={dirInput}
         />
         <SettingsAction
           label={t("settings.claudeConfigDirChanges")}

@@ -43,7 +43,7 @@ In Settings → Plugins, open the ⋯ menu of Prompt suggestions and choose Sett
 - **Model**: Latest Haiku (the default), Latest Sonnet or Latest Opus, which follow the newest model of each family, or a specific Claude model from the list Paseo offers for Claude agents. Larger models predict more slowly and use more of your Claude usage.
 - **Claude profile directory**: empty by default, which runs `claude -p` with the daemon's own profile. Enter an absolute path and press Save to run it with `CLAUDE_CONFIG_DIR` set to that directory instead, for a host where several Claude profiles are kept and the default one is not signed in.
 
-A change is saved as soon as you choose it and applies from the next prediction, without reloading the plugin.
+The other settings are saved as soon as you choose them, and every change applies from the next prediction, without reloading the plugin.
 
 ## What it sends and where
 
