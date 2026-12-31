@@ -34,6 +34,7 @@ export type RowWriter = (rowId: string, row: SuggestionRow) => Promise<void>;
 export interface GenerationRequest {
   transcript: string;
   model: string;
+  claudeConfigDir: string;
   /** What is left of the budget after waiting for a slot. */
   timeoutMs: number;
   signal: AbortSignal;
@@ -191,6 +192,7 @@ export function createSuggestionCoordinator(deps: SuggestionCoordinatorDeps): Su
           raw = await deps.generate({
             transcript,
             model: latest.model,
+            claudeConfigDir: latest.claudeConfigDir,
             timeoutMs: GENERATION_TIMEOUT_MS - (Date.now() - startedAt),
             signal: controller.signal,
           });

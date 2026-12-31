@@ -7,10 +7,12 @@ import {
 import {
   SettingsAction,
   SettingsCard,
+  SettingsInput,
+  type SettingsInputHandle,
   SettingsSection,
   SettingsSelect,
 } from "@getpaseo/plugin/client/ui";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Text } from "react-native";
 import { suggestionSettings } from "../shared/settings";
 import { type TextKey, useText } from "./i18n";
@@ -120,7 +122,23 @@ function SettingsForm({ settings, style }: { settings: ReadySettings; style: { c
     },
     [settings],
   );
-  const { providers, model } = settings.values;
+  const { providers, model, claudeConfigDir } = settings.values;
+  // Null while the field shows the saved directory; otherwise the text not saved yet.
+  const [typedDir, setTypedDir] = useState<string | null>(null);
+  const dirInput = useRef<SettingsInputHandle>(null);
+  // The input reads initialValue once, so a directory saved from another client is put in here.
+  useEffect(() => {
+    if (typedDir === null) dirInput.current?.replaceText(claudeConfigDir);
+  }, [claudeConfigDir, typedDir]);
+  const changeConfigDir = useCallback(
+    (text: string) => setTypedDir(text === claudeConfigDir ? null : text),
+    [claudeConfigDir],
+  );
+  const saveConfigDir = useCallback(async () => {
+    if (typedDir === null) return;
+    const values = { ...settings.values, claudeConfigDir: typedDir.trim() };
+    if (await settings.save(values, settings.revision)) setTypedDir(null);
+  }, [settings, typedDir]);
   return (
     <SettingsSection title={t("settings.section")}>
       <SettingsCard>
@@ -140,6 +158,21 @@ function SettingsForm({ settings, style }: { settings: ReadySettings; style: { c
           options={modelOptions}
           disabled={settings.saving}
           onValueChange={changeModel}
+        />
+        <SettingsInput
+          label={t("settings.claudeConfigDir")}
+          hint={t("settings.claudeConfigDirHint")}
+          initialValue={claudeConfigDir}
+          placeholder="/Users/you/.claude-work"
+          disabled={settings.saving}
+          onChangeText={changeConfigDir}
+          ref={dirInput}
+        />
+        <SettingsAction
+          label={t("settings.claudeConfigDirChanges")}
+          actionLabel={t("settings.save")}
+          disabled={settings.saving || typedDir === null || typedDir.trim() === claudeConfigDir}
+          onPress={saveConfigDir}
         />
       </SettingsCard>
       {settings.saveError ? (

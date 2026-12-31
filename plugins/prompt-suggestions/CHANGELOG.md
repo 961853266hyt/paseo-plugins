@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Added
+
+- Added a Claude profile directory setting, which runs predictions with `CLAUDE_CONFIG_DIR` set to that directory, for hosts where the daemon's default Claude profile is not signed in.
+
 ### Changed
 
 - Changed the required Claude Code CLI to 2.1.47 or later; older versions fail every prediction.
